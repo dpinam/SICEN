@@ -1,10 +1,10 @@
 const express = require('express');
 const { listRoles } = require('../controllers/roleController');
 const { requireAuth } = require('../middlewares/authMiddleware');
-const { requireRole } = require('../middlewares/roleMiddleware');
+const { requirePermission } = require('../middlewares/permissionMiddleware');
 
 const router = express.Router();
 
-router.get('/', requireAuth, requireRole('Jefatura DAE'), listRoles);
+router.get('/', requireAuth, requirePermission('users:manage', 'notifications:send'), listRoles); // RF-002
 
 module.exports = router;

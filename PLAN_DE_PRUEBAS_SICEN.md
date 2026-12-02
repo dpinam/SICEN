@@ -5,7 +5,7 @@
 **Correo:** dpinam@ucenfotec.ac.cr
 **Periodo:** 2026-C3
 **Fecha:** Diciembre 2026
-**Versión:** 1.0 (entrega final · Bitácora 4)
+**Versión:** 1.1 (entrega final · Bitácora 4)
 
 ---
 
@@ -13,13 +13,14 @@
 
 | Versión | Fecha | Cambios |
 |---------|-------|---------|
+| 1.1 | 02/12/2026 | Se agregan PI-49 a PI-53 (canal de noticias, RF-021), E2E-09 y E2E-10 (noticias y nueva barra superior) y el resultado de la ejecución contra MongoDB Atlas: 53 de 53 aprobadas. |
 | 1.0 | 02/12/2026 | Primera versión: estrategia, entorno, 48 casos de integración (PI), 5 de rendimiento (PR), 8 de extremo a extremo (E2E), con sus resultados. |
 
 ---
 
 ## 1. OBJETIVO Y ALCANCE
 
-Verificar que SICEN cumple los requisitos funcionales RF-001 a RF-020 y los no funcionales de la [ERS v3.0](ERS_SICEN_COMPLETA.md). En particular, se comprueba que:
+Verificar que SICEN cumple los requisitos funcionales RF-001 a RF-021 y los no funcionales de la [ERS v3.0](ERS_SICEN_COMPLETA.md). En particular, se comprueba que:
 
 - el CRUD de cada recurso persiste correctamente en MongoDB;
 - las validaciones rechazan los datos incorrectos con el código HTTP adecuado;
@@ -39,7 +40,7 @@ Verificar que SICEN cumple los requisitos funcionales RF-001 a RF-020 y los no f
 | Extremo a extremo (E2E) | Navegador Chromium automatizado (Playwright) | Pantallas reales contra el backend real: flujo principal, validación en el cliente, temas, diseño adaptable, errores de consola | Ejecutado por el equipo de desarrollo y documentado con capturas |
 | Revisión manual | Navegador | Consistencia visual, accesibilidad con teclado, textos | Antes de la exposición final |
 
-**Aislamiento de datos.** Cada archivo de pruebas crea su propia base (`sicen_test_<archivo>`) y la elimina al terminar, así que las pruebas nunca modifican la base `sicen` de la aplicación. Los datos de prueba se generan en `tests/helpers.js`: 4 roles, 5 usuarios (jefatura, técnico, técnico2, director y supervisor) con la contraseña `Prueba#2026`.
+**Aislamiento de datos.** Cada archivo de pruebas crea su propia base (`sicen_test_01` a `sicen_test_05`) y la elimina al terminar, así que las pruebas nunca modifican la base `sicen` de la aplicación. Los datos de prueba se generan en `tests/helpers.js`: 4 roles, 5 usuarios (jefatura, técnico, técnico2, director y supervisor) con la contraseña `Prueba#2026`.
 
 ---
 
@@ -64,9 +65,9 @@ Verificar que SICEN cumple los requisitos funcionales RF-001 a RF-020 y los no f
 
 ---
 
-## 5. PRUEBAS DE INTEGRACIÓN DE LA API (PI-01 a PI-48)
+## 5. PRUEBAS DE INTEGRACIÓN DE LA API (PI-01 a PI-53)
 
-Archivos: `backend/tests/01-auth-usuarios.test.js`, `02-centros-formularios-censos.test.js`, `03-flujo-censo.test.js` y `04-errores.test.js`.
+Archivos: `backend/tests/01-auth-usuarios.test.js`, `02-centros-formularios-censos.test.js`, `03-flujo-censo.test.js`, `04-errores.test.js` y `05-noticias.test.js`.
 
 ### Autenticación, roles y usuarios
 
@@ -136,7 +137,17 @@ Archivos: `backend/tests/01-auth-usuarios.test.js`, `02-centros-formularios-cens
 | PI-47 | cuerpo JSON mal formado → 400 sin exponer detalles internos | RNF-05 | ✅ Aprobado |
 | PI-48 | token manipulado → 401 | RF-001 | ✅ Aprobado |
 
-**Resultado:** 48 de 48 aprobadas (`# tests 48 · # pass 48 · # fail 0`).
+### Canal de noticias (RF-021)
+
+| ID | Caso de prueba (resultado esperado incluido) | RF | Resultado |
+|----|-----------------------------------------------|----|-----------|
+| PI-49 | la Jefatura publica una noticia (POST 201) y se notifica a los usuarios | RF-021, RF-017 | ✅ Aprobado |
+| PI-50 | validaciones: título corto, enlace inválido y categoría inexistente → 400 | RF-021 | ✅ Aprobado |
+| PI-51 | el Director lee noticias pero no ve borradores ni puede publicar (403) | RF-021, RF-002 | ✅ Aprobado |
+| PI-52 | búsqueda por texto, filtro de fechas (fecha inválida → 400) y paginación | RF-021 | ✅ Aprobado |
+| PI-53 | edita (PUT) y elimina (DELETE) una noticia; luego responde 404 | RF-021 | ✅ Aprobado |
+
+**Resultado:** 53 de 53 aprobadas, tanto con MongoDB local (`npm test`) como con MongoDB Atlas (`npm run test:atlas`).
 
 ---
 
@@ -166,8 +177,10 @@ Se ejecutan contra `http://localhost:4000`, con el backend real y los datos de `
 | E2E-04 | Reportes y exportación (RF-015, RF-016) | *Reportes* como Jefatura → botón Excel | Indicadores (4 centros, 1 aceptado, 25 % de avance), tablas por región y por campo; se descarga `reporte-censo-escolar-2027.csv` | ✅ Aprobado |
 | E2E-05 | Control de acceso en el frontend (RF-002) | Supervisor abre `usuarios.html` directamente | Redirige al panel con el aviso "Su rol no tiene acceso a ese módulo"; en *Censos* solo ve "Solo consulta" | ✅ Aprobado |
 | E2E-06 | Diseño adaptable | Login y panel a 390×844 | Menú colapsado, tarjetas en una columna, sin desplazamiento horizontal | ✅ Aprobado |
-| E2E-07 | Modo oscuro y alto contraste | Menú de usuario → Modo oscuro; luego Alto contraste | Cambia el tema sin recargar; el alto contraste usa fondo negro, texto blanco o amarillo y bordes visibles | ✅ Aprobado |
-| E2E-08 | Errores de consola | Recorrer las 11 páginas con los 4 roles | Ninguna excepción de JavaScript. El único mensaje es el 401 esperado del intento de inicio de sesión fallido de E2E-01 | ✅ Aprobado |
+| E2E-07 | Modo oscuro y alto contraste | Botón luna/sol de la barra → modo oscuro; menú de usuario → interruptor Alto contraste | Cambia el tema sin recargar; el alto contraste usa fondo negro, texto blanco o amarillo y bordes visibles | ✅ Aprobado |
+| E2E-08 | Errores de consola | Recorrer las 12 páginas con los 4 roles | Ninguna excepción de JavaScript. El único mensaje es el 401 esperado del intento de inicio de sesión fallido de E2E-01 | ✅ Aprobado |
+| E2E-09 | Canal de noticias (RF-021) | Jefatura: *Noticias* → Guardar con el formulario vacío → crear una noticia con un documento adjunto → buscar "coherencia" → abrir "Ir a la noticia". Director: leer noticias | Campos marcados sin enviar; aviso "Noticia publicada correctamente"; la noticia aparece primera en "Noticias destacadas"; la búsqueda muestra "Mostrando 2 de 2 noticias"; el detalle muestra el documento adjunto; el director recibe la notificación y no ve el botón "Nueva noticia" | ✅ Aprobado |
+| E2E-10 | Barra superior y botón de tema | Un clic en el botón luna/sol (en el login y en la barra) · abrir el menú del usuario · abrir "Administración" · ver la barra a 390 px | El tema cambia de claro a oscuro y vuelve; el menú muestra avatar, nombre, correo, rol y el interruptor de alto contraste; Administración agrupa Usuarios, Centros, Formularios y Auditoría; en el teléfono la barra ocupa una sola línea | ✅ Aprobado |
 
 **Tiempo del flujo principal (RNF-02):** director 2,4 s + técnico 1,3 s, medido con automatización e incluyendo el inicio de sesión. Una persona que ya conoce el sistema lo completa en menos de 30 s, porque el formulario de demostración tiene 7 campos.
 
@@ -175,7 +188,9 @@ Se ejecutan contra `http://localhost:4000`, con el backend real y los datos de `
 
 ## 8. VERIFICACIÓN CON MONGODB ATLAS
 
-`npm run test:atlas` ejecuta las mismas 48 pruebas usando la `MONGODB_URI` del archivo `.env`, en bases temporales `sicen_test_*` del mismo clúster. También se verifica, en la laptop de presentación, que `npm run seed:demo` cree los datos de demostración en Atlas y que el flujo E2E-02 a E2E-04 funcione contra Atlas.
+`npm run test:atlas` ejecuta las mismas pruebas usando la `MONGODB_URI` del archivo `.env`, en bases temporales `sicen_test_01` a `sicen_test_05` del mismo clúster.
+
+**Resultado (02/12/2026, laptop de presentación con Windows):** `npm run seed:demo` cargó los datos de demostración en Atlas (4 centros, el formulario, el censo abierto y 5 noticias) y `npm run test:atlas` terminó con **53 pruebas, 53 aprobadas, 0 fallidas**. Las dos se ejecutan juntas con `preparar_exposicion.bat`.
 
 ---
 
@@ -188,7 +203,9 @@ Se ejecutan contra `http://localhost:4000`, con el backend real y los datos de `
 | D-03 | `node --test tests/` fallaba con MODULE_NOT_FOUND en algunas versiones y en Windows | Ejecución de `npm test` | El script pasa a `node --test` (descubrimiento automático) | Corregido |
 | D-04 | La ERS v1.x numeraba los RF distinto a la matriz y al código | Revisión de coherencia (Bitácora 4) | ERS v3.0 con anexo de equivalencia | Corregido · Jira SIC-55 |
 | D-05 | Los íconos de las tarjetas de módulo no quedaban centrados en su insignia | E2E-01 (captura) | `display: inline-flex` en `.module-icon` | Corregido |
+| D-06 | En Atlas, `sicen_test_02_centros_formularios_censos` superaba el límite de 38 bytes para el nombre de una base de datos | `npm run test:atlas` en la laptop de presentación | Las bases de prueba se nombran con el número del archivo (`sicen_test_01` a `sicen_test_04`) | Corregido |
+| D-07 | El clúster de MongoDB Atlas estaba pausado por inactividad (`querySrv ENOTFOUND`) | Ejecución de `seed:demo` en la laptop | Se reanudó el clúster en Atlas; la lista de acceso ya permitía 0.0.0.0/0 | Corregido · Jira SIC-59 |
 
 ---
 
-**Documento:** Plan de pruebas v1.0 · 02/12/2026
+**Documento:** Plan de pruebas v1.1 · 02/12/2026

@@ -793,7 +793,7 @@ Solución: se volvió a iniciar sesión con la cuenta institucional y se registr
 | 4 | 01-02/12/2026 | Llenado con borrador, envío estricto, reglas de validación y coherencia de matrícula; aceptar o devolver con comentario | SIC-45, SIC-18 a SIC-21 | RF-010 a RF-014 | Completado |
 | 5 | 01-02/12/2026 | Reportes por región, CSV para Excel, notificaciones internas y comunicados, historial de auditoría | SIC-46, SIC-22 a SIC-26 | RF-015 a RF-018 | Completado |
 | 6 | 01-02/12/2026 | Autorización por permiso (`requirePermission`), manejador central de errores, validación de ObjectId | SIC-44 | RF-002 | Completado |
-| 7 | 01-02/12/2026 | 48 pruebas de integración (`node:test` + `supertest`), ejecución contra MongoDB local y Atlas, y pruebas de rendimiento | SIC-48 | Todos | Completado: 48/48 |
+| 7 | 01-02/12/2026 | 48 pruebas de integración (53 tras RF-021) (`node:test` + `supertest`), ejecución contra MongoDB local y Atlas, y pruebas de rendimiento | SIC-48 | Todos | Completado: 48/48 |
 | 8 | 01-02/12/2026 | Frontend con Bootstrap 5.3: 11 páginas semánticas, sin estilos en línea, modo claro/oscuro/automático, alto contraste, toasts y modales, prevención de doble envío | SIC-47 | Todos | Completado |
 | 9 | 02/12/2026 | Pruebas E2E del flujo principal (director 2,4 s + técnico 1,3 s), móvil a 390 px y sin errores de consola | SIC-48 | Todos | Completado: 8/8 |
 | 10 | 02/12/2026 | README v1.0.0: instalación, configuración (.env), dependencias, comandos, cuentas demo y solución de problemas | SIC-50 | — | Completado |
@@ -802,6 +802,10 @@ Solución: se volvió a iniciar sesión con la cuenta institucional y se registr
 | 13 | 02/12/2026 | Matriz de trazabilidad v3.0 (RF → historia Jira → pantalla → endpoint → prueba) | SIC-53 | Todos | Completado |
 | 14 | 02/12/2026 | Plan de pruebas v1.0 con resultados | SIC-49 | Todos | Completado |
 | 15 | 02/12/2026 | Jira: Sprint 4 con las historias pendientes y las tareas de la fase (SIC-44 a SIC-55), todas en estado Listo | — | — | Completado |
+| 16 | 02/12/2026 | Verificación en la laptop de presentación: se reanudó el clúster de Atlas, se cargaron los datos demo y se ejecutaron las pruebas contra Atlas | SIC-59 | Todos | Completado: 53/53 en Atlas |
+| 17 | 02/12/2026 | Cambio solicitado por el cliente: canal de noticias del censo al estilo del sitio del MEP (destacadas, búsqueda, documentos adjuntos, gestión por la Jefatura) | SIC-56 | RF-021 | Completado |
+| 18 | 02/12/2026 | Cambio solicitado por el cliente: barra superior rediseñada (chip de usuario y menú de cuenta) y botón único de modo claro/oscuro siempre visible | SIC-57 | RF-002 | Completado |
+| 19 | 02/12/2026 | Documentación v3.1 (ERS, diseño, matriz, plan de pruebas y README) con RF-021 | SIC-58 | RF-021 | Completado |
 
 ### Inconvenientes y soluciones
 
@@ -825,13 +829,21 @@ Solución: el script pasa a `node --test`, con descubrimiento automático de los
 Descripción: había que iniciar el backend y, aparte, abrir el frontend con Live Server.
 Solución: Express sirve también el frontend (`express.static`), así que `npm start` abre todo en `http://localhost:4000`.
 
+**Inconveniente 6: el clúster de MongoDB Atlas estaba pausado.**
+Descripción: en la laptop de presentación el sistema no podía conectarse (`querySrv ENOTFOUND`). Atlas pausa automáticamente los clústeres gratuitos que pasan un tiempo sin uso, y mientras están pausados su dirección deja de existir.
+Solución: se reanudó el clúster desde cloud.mongodb.com (la lista de acceso ya permitía 0.0.0.0/0). El README explica cómo hacerlo si vuelve a pasar. Registrado como SIC-59.
+
+**Inconveniente 7: Atlas rechazó una base de prueba por nombre largo.**
+Descripción: `sicen_test_02_centros_formularios_censos` supera el límite de 38 bytes que Atlas impone al nombre de una base de datos.
+Solución: las bases de prueba se nombran con el número del archivo (`sicen_test_01` a `sicen_test_05`). Después de eso, las 53 pruebas pasaron contra Atlas.
+
 ### Evidencia
 
 - **Repositorio GitHub (rama de entrega `main`):** https://github.com/dpinam/SICEN
 - **Documentación actualizada:** `README.md`, `ERS_SICEN_COMPLETA.md` (v3.0), `ESPECIFICACION_DISENO_SICEN.md` (v3.0), `MATRIZ_TRAZABILIDAD_SICEN.md` (v3.0), `PLAN_DE_PRUEBAS_SICEN.md` (v1.0)
 - **Historial de commits:** https://github.com/dpinam/SICEN/commits/main
 - **Proyecto Jira (backlog):** https://ucenfotec-tarea1.atlassian.net/jira/software/projects/SIC/boards/100/backlog
-- **Historias completadas en Jira:** Sprint 4, con SIC-11 a SIC-26, SIC-29 y SIC-44 a SIC-55 en estado Listo
+- **Historias completadas en Jira:** Sprint 4, con SIC-11 a SIC-26, SIC-29 y SIC-44 a SIC-59 en estado Listo
 
 ---
 

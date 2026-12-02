@@ -15,12 +15,12 @@ SICEN es un sistema web para el Ministerio de Educación Pública (MEP) de Costa
 
 | Rol | Puede hacer |
 |-----|-------------|
-| **Jefatura DAE** | Gestionar usuarios y roles; registrar centros educativos y asignarles director y técnico; crear, editar, publicar y eliminar formularios; configurar, abrir, pausar y cerrar censos; ver reportes y exportarlos; enviar comunicados; consultar la auditoría. |
+| **Jefatura DAE** | Publicar noticias del censo; gestionar usuarios y roles; registrar centros educativos y asignarles director y técnico; crear, editar, publicar y eliminar formularios; configurar, abrir, pausar y cerrar censos; ver reportes y exportarlos; enviar comunicados; consultar la auditoría. |
 | **Técnico DAE** | Revisar los formularios de sus centros asignados, ver las reglas de validación y aceptar o devolver cada formulario con un comentario; ver reportes; enviar comunicados a directores. |
 | **Director de Centro Educativo** | Ver los censos abiertos, llenar el formulario de su centro, guardar borradores, enviarlo y corregirlo si se lo devuelven. |
 | **Supervisor de Centro Educativo** | Consultar los censos y su avance, y ver reportes (solo lectura). |
 
-Todos los roles reciben notificaciones dentro del sistema y pueden cambiar entre modo claro, oscuro o automático y activar el alto contraste.
+Todos los roles leen el **canal de noticias** del censo (avisos, circulares y capacitaciones, con búsqueda y documentos adjuntos), reciben notificaciones dentro del sistema, cambian entre modo claro y oscuro con el botón luna/sol de la barra superior y pueden activar el alto contraste desde el menú de su usuario.
 
 ## 2. Tecnologías y dependencias
 
@@ -85,7 +85,8 @@ Este comando se puede ejecutar varias veces sin duplicar datos. Crea en MongoDB 
 - **4 cuentas de demostración**, una por rol;
 - **4 centros educativos** de ejemplo, con director y técnico asignados;
 - el formulario publicado **"Censo Escolar Inicial"** (7 campos);
-- un censo **abierto** que usa ese formulario.
+- un censo **abierto** que usa ese formulario;
+- **5 noticias** de ejemplo en el canal de noticias.
 
 Otros comandos de datos: `npm run seed:roles` crea solo los roles, `npm run seed:users` los roles y las cuentas, y `npm run seed:sample` los centros, el formulario y el censo.
 
@@ -122,8 +123,8 @@ La contraseña cambia si define `SEED_DEMO_PASSWORD` en `.env` antes de cargar l
 ## 7. Pruebas automatizadas
 
 ```bash
-npm test                  # 48 pruebas de integración (necesita MongoDB local en mongodb://127.0.0.1:27017)
-npm run test:atlas        # las mismas 48 pruebas contra la MONGODB_URI del .env (bases sicen_test_*)
+npm test                  # 53 pruebas de integración (necesita MongoDB local en mongodb://127.0.0.1:27017)
+npm run test:atlas        # las mismas 53 pruebas contra la MONGODB_URI del .env (bases sicen_test_01 a 05)
 npm run test:performance  # tiempos de respuesta con 200 peticiones por endpoint (usa la base del .env)
 ```
 
@@ -155,6 +156,7 @@ Todas las rutas, salvo `/api/health`, `/api/auth/login` y `/api/auth/register`, 
 | Reportes | `GET /api/reports?censusId=`, `GET /api/reports/export?censusId=` (CSV) |
 | Notificaciones | `GET/POST /api/notifications`, `PATCH /api/notifications/read-all`, `PATCH /api/notifications/:id/read`, `DELETE /api/notifications/:id` |
 | Auditoría | `GET /api/audit-logs` |
+| Noticias | `GET/POST /api/news`, `GET/PUT/DELETE /api/news/:id` |
 
 La lista completa, con el permiso que exige cada endpoint y el requisito que cubre, está en [`ESPECIFICACION_DISENO_SICEN.md`](ESPECIFICACION_DISENO_SICEN.md) (sección 8) y en [`MATRIZ_TRAZABILIDAD_SICEN.md`](MATRIZ_TRAZABILIDAD_SICEN.md).
 
@@ -163,7 +165,7 @@ La lista completa, con el permiso que exige cada endpoint y el requisito que cub
 ```
 SICEN/
 ├── README.md                         # Esta guía
-├── ERS_SICEN_COMPLETA.md             # Especificación de requisitos (RF-001 a RF-020)
+├── ERS_SICEN_COMPLETA.md             # Especificación de requisitos (RF-001 a RF-021)
 ├── ESPECIFICACION_DISENO_SICEN.md    # Documento de análisis y diseño
 ├── MATRIZ_TRAZABILIDAD_SICEN.md      # Matriz requisito → historia → endpoint → pantalla → prueba
 ├── PLAN_DE_PRUEBAS_SICEN.md          # Plan de pruebas y resultados
@@ -172,7 +174,7 @@ SICEN/
 │   ├── server.js                     # Punto de entrada: conecta a MongoDB y levanta Express
 │   ├── app.js                        # Aplicación Express: rutas de la API y frontend estático
 │   ├── config/db.js                  # Conexión a MongoDB Atlas
-│   ├── models/                       # 10 esquemas Mongoose con validaciones
+│   ├── models/                       # 11 esquemas Mongoose con validaciones
 │   ├── controllers/                  # Lógica de cada módulo
 │   ├── routes/                       # Rutas REST por recurso
 │   ├── middlewares/                  # JWT, permisos, validación de ids y manejo de errores
@@ -186,7 +188,7 @@ SICEN/
 │   ├── dashboard.html                # Panel principal por rol
 │   ├── usuarios.html, centros.html, formularios.html, censos.html,
 │   │   mi-censo.html, validacion.html, reportes.html,
-│   │   notificaciones.html, auditoria.html
+│   │   notificaciones.html, auditoria.html, noticias.html
 │   ├── css/styles.css                # Identidad gráfica MEP, temas y alto contraste
 │   ├── js/                           # session, api, ui, layout, theme
 │   ├── js/pages/                     # Un script por página
@@ -211,6 +213,7 @@ SICEN/
 | `MongoServerSelectionError` / no conecta a Atlas | La IP no está autorizada en *Network Access*, o el usuario o la clave de la URI son incorrectos. |
 | El login muestra "No fue posible conectar con el servidor" | El backend no está en ejecución o se abrió el frontend desde otra dirección (ver sección 6). |
 | "Credenciales inválidas" con las cuentas demo | Ejecute `npm run seed:demo` contra la misma base del `.env`. |
+| `querySrv ENOTFOUND _mongodb._tcp...` | El clúster de Atlas está pausado (los gratuitos se pausan tras un tiempo sin uso) o no existe. Entre a cloud.mongodb.com, abra el clúster y pulse **Resume**; espere unos minutos y vuelva a intentar. |
 | El puerto 4000 está ocupado | Cambie `PORT` en `.env` y abra `http://localhost:<puerto>`. |
 
 ## Licencia

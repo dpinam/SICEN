@@ -773,6 +773,66 @@ Solución: se volvió a iniciar sesión con la cuenta institucional y se registr
 - **Proyecto Jira (backlog SICEN):** https://ucenfotec-tarea1.atlassian.net/jira/software/projects/SIC/boards/100/backlog
 - **Historias completadas en Jira:** Sprint 1 (SIC-10, SIC-27, SIC-28) y Sprint 3 (SIC-36 a SIC-43), todas en estado Listo
 
+## BITÁCORA 4 — ETAPA FINAL: IMPLEMENTACIÓN COMPLETA, PRUEBAS Y DOCUMENTACIÓN CONSOLIDADA (12/11/2026 - 03/12/2026)
+
+### Cronograma de entregas del curso (actualizado)
+
+| Entrega | Semana / fecha | Contenido principal | Estado |
+|---------|----------------|---------------------|--------|
+| Bitácora 4 | Semana 14 - 03/12/2026 13:00 | README, matriz, análisis y diseño, ERS y Jira actualizados | Entregada |
+| Entrega final | Semana 14 - 03/12/2026 13:00 | Código funcional en GitHub (rama `main`) y documentación completa | Entregada |
+| Exposición final | 03/12/2026 | Demostración en vivo desde la laptop del equipo, con el mismo código de GitHub | Programada |
+
+### Actividades realizadas
+
+| # | Fecha | Actividad | Jira | RF | Resultado |
+|---|-------|-----------|------|----|-----------|
+| 1 | 01-02/12/2026 | Modelos y CRUD de centros educativos y asignación de técnicos (índices únicos parciales) | SIC-44, SIC-29 | RF-020 | Completado |
+| 2 | 01-02/12/2026 | Formularios dinámicos (5 tipos de campo, validadores de esquema), publicación y borrado lógico | SIC-44, SIC-11 a SIC-13 | RF-003 a RF-005 | Completado |
+| 3 | 01-02/12/2026 | Ciclo de vida del censo con transiciones válidas (409 si no) y aviso a los directores al abrir | SIC-44, SIC-14 a SIC-17 | RF-006 a RF-009 | Completado |
+| 4 | 01-02/12/2026 | Llenado con borrador, envío estricto, reglas de validación y coherencia de matrícula; aceptar o devolver con comentario | SIC-45, SIC-18 a SIC-21 | RF-010 a RF-014 | Completado |
+| 5 | 01-02/12/2026 | Reportes por región, CSV para Excel, notificaciones internas y comunicados, historial de auditoría | SIC-46, SIC-22 a SIC-26 | RF-015 a RF-018 | Completado |
+| 6 | 01-02/12/2026 | Autorización por permiso (`requirePermission`), manejador central de errores, validación de ObjectId | SIC-44 | RF-002 | Completado |
+| 7 | 01-02/12/2026 | 48 pruebas de integración (`node:test` + `supertest`), ejecución contra MongoDB local y Atlas, y pruebas de rendimiento | SIC-48 | Todos | Completado: 48/48 |
+| 8 | 01-02/12/2026 | Frontend con Bootstrap 5.3: 11 páginas semánticas, sin estilos en línea, modo claro/oscuro/automático, alto contraste, toasts y modales, prevención de doble envío | SIC-47 | Todos | Completado |
+| 9 | 02/12/2026 | Pruebas E2E del flujo principal (director 2,4 s + técnico 1,3 s), móvil a 390 px y sin errores de consola | SIC-48 | Todos | Completado: 8/8 |
+| 10 | 02/12/2026 | README v1.0.0: instalación, configuración (.env), dependencias, comandos, cuentas demo y solución de problemas | SIC-50 | — | Completado |
+| 11 | 02/12/2026 | ERS v3.0 con numeración unificada, criterios de aceptación y anexo de equivalencia | SIC-51, SIC-55 | Todos | Completado |
+| 12 | 02/12/2026 | Documento de análisis y diseño v3.0 (estados, reglas de negocio, diccionario final, 48 endpoints, decisiones de UI) y diagramas regenerados | SIC-52 | Todos | Completado |
+| 13 | 02/12/2026 | Matriz de trazabilidad v3.0 (RF → historia Jira → pantalla → endpoint → prueba) | SIC-53 | Todos | Completado |
+| 14 | 02/12/2026 | Plan de pruebas v1.0 con resultados | SIC-49 | Todos | Completado |
+| 15 | 02/12/2026 | Jira: Sprint 4 con las historias pendientes y las tareas de la fase (SIC-44 a SIC-55), todas en estado Listo | — | — | Completado |
+
+### Inconvenientes y soluciones
+
+**Inconveniente 1: la edición de un censo borraba campos obligatorios.**
+Descripción: `PUT /api/censuses/:id` asignaba `undefined` a los campos que no venían en la petición. Al cambiar solo el nombre, Mongoose respondía 400 (prueba PI-22).
+Solución: el controlador asigna solo los campos enviados. Registrado como error SIC-54.
+
+**Inconveniente 2: la numeración de requisitos no coincidía entre documentos.**
+Descripción: la ERS v1.x numeraba los RF de una forma (por ejemplo, RF-001 = crear formulario) y la matriz y el código de otra (RF-001 = autenticación).
+Solución: se reescribió la ERS v3.0 con la numeración de la matriz y se agregó un anexo de equivalencia. Registrado como SIC-55.
+
+**Inconveniente 3: los recursos de Bootstrap desde CDN no siempre estaban disponibles.**
+Descripción: en algunas redes los CDN están bloqueados y la interfaz se veía sin estilos.
+Solución: Bootstrap 5.3.3, Bootstrap Icons 1.11.3 y las fuentes se incluyen dentro de `frontend/vendor/`, junto con sus licencias.
+
+**Inconveniente 4: el script de pruebas fallaba en algunos entornos.**
+Descripción: `node --test tests/` interpretaba la carpeta como un módulo (MODULE_NOT_FOUND).
+Solución: el script pasa a `node --test`, con descubrimiento automático de los archivos `*.test.js`. Además, cada archivo usa su propia base de datos para poder ejecutarse en paralelo.
+
+**Inconveniente 5: levantar el sistema exigía dos servidores.**
+Descripción: había que iniciar el backend y, aparte, abrir el frontend con Live Server.
+Solución: Express sirve también el frontend (`express.static`), así que `npm start` abre todo en `http://localhost:4000`.
+
+### Evidencia
+
+- **Repositorio GitHub (rama de entrega `main`):** https://github.com/dpinam/SICEN
+- **Documentación actualizada:** `README.md`, `ERS_SICEN_COMPLETA.md` (v3.0), `ESPECIFICACION_DISENO_SICEN.md` (v3.0), `MATRIZ_TRAZABILIDAD_SICEN.md` (v3.0), `PLAN_DE_PRUEBAS_SICEN.md` (v1.0)
+- **Historial de commits:** https://github.com/dpinam/SICEN/commits/main
+- **Proyecto Jira (backlog):** https://ucenfotec-tarea1.atlassian.net/jira/software/projects/SIC/boards/100/backlog
+- **Historias completadas en Jira:** Sprint 4, con SIC-11 a SIC-26, SIC-29 y SIC-44 a SIC-55 en estado Listo
+
 ---
 
 ## FIRMAS Y APROBACIONES
@@ -786,7 +846,7 @@ Fecha de Entrega: 17 de Septiembre de 2026
 ---
 
 **Documento:** BITACORA_SICEN.md  
-**Versión:** 4.0  
-**Última Actualización:** 10 de Noviembre de 2026  
+**Versión:** 5.0  
+**Última Actualización:** 2 de Diciembre de 2026  
 **Estado:** Completo y Listo para Entrega  
 **Responsable:** Dylan Piña Moya

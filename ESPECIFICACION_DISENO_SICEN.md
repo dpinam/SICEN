@@ -1,13 +1,13 @@
-# ESPECIFICACIÓN DE DISEÑO DE SOFTWARE
+# ESPECIFICACIÓN DE DISEÑO DE SOFTWARE (ANÁLISIS Y DISEÑO)
 ## SICEN - Sistema de Gestión de Censos Escolares
 
 **Autor:** Dylan Piña Moya
 **Correo:** dpinam@ucenfotec.ac.cr
-**Institución:** Universidad CENFO Técnica
+**Institución:** Universidad CENFOTEC · SOFT-11 Proyecto Integrador 1
 **Periodo:** 2026-C3
-**Fecha:** Noviembre 2026
-**Versión:** 2.0
-**Documento asociado a:** Bitácora 3 (versión 1.0 asociada a Bitácora 2)
+**Fecha:** Diciembre 2026
+**Versión:** 3.0 (entrega final)
+**Documentos asociados:** [ERS v3.0](ERS_SICEN_COMPLETA.md) · [Matriz de trazabilidad v3.0](MATRIZ_TRAZABILIDAD_SICEN.md) · [Plan de pruebas](PLAN_DE_PRUEBAS_SICEN.md)
 
 ---
 
@@ -15,139 +15,245 @@
 
 | Versión | Fecha | Cambios |
 |---------|-------|---------|
-| 1.0 | 29/09/2026 | Propósito y alcance, casos de uso, wireframes WF-01 a WF-09, guía de estilos, restricciones de usabilidad y navegación (Bitácora 2). |
-| 2.0 | 10/11/2026 | Se agregan: arquitectura del sistema por capas y patrones (sección 5), diseño de la base de datos (sección 6), estructura de carpetas (sección 7), API REST (sección 8) y tecnologías utilizadas (sección 9). Se actualiza la guía de estilos con la identidad gráfica oficial del MEP (sección 3.2) (Bitácora 3). |
+| 1.0 | 29/09/2026 | Propósito y alcance, casos de uso, wireframes WF-01 a WF-09, guía de estilos, usabilidad y navegación (Bitácora 2). |
+| 2.0 | 10/11/2026 | Arquitectura por capas y patrones, diseño de la base de datos, estructura de carpetas, API REST y tecnologías (Bitácora 3). |
+| 3.0 | 02/12/2026 | Documento coherente con el sistema terminado (Bitácora 4): (1) los 20 RF quedan **implementados**; (2) las respuestas del formulario pasan a estar **embebidas** en `submissions`, por lo que la colección `responses` se elimina; (3) la autorización es por **permiso** (`requirePermission`) y no por nombre de rol; (4) la API final tiene 48 endpoints, con el permiso que exige cada uno; (5) el frontend se rehízo con **Bootstrap 5.3**, con 11 páginas semánticas, modo claro/oscuro/automático y alto contraste; (6) se agregan el manejo de errores y las decisiones de diseño validadas. |
 
 ---
 
-## 1. PROPÓSITO Y ALCANCE DEL SISTEMA
+## 1. PROPÓSITO Y ALCANCE
 
 ### 1.1 Propósito
+Este documento describe **cómo está construido** SICEN: el análisis del dominio, la arquitectura, la base de datos, la API REST, la interfaz y la navegación. Complementa la ERS, que dice *qué* hace el sistema, y la matriz de trazabilidad, que relaciona cada requisito con su implementación.
 
-Este documento define el diseño de software de SICEN: la arquitectura técnica, el diseño de la base de datos, la API REST, el modelado funcional, la interfaz de usuario y la navegación de la aplicación. Complementa la Especificación de Requisitos (`ERS_SICEN_COMPLETA.md`) y la Matriz de Trazabilidad (`MATRIZ_TRAZABILIDAD_SICEN.md`).
+### 1.2 Alcance
+Cubre los 4 perfiles (Jefatura DAE, Técnico DAE, Director de Centro Educativo y Supervisor de Centro Educativo) y los 20 requisitos funcionales, agrupados en 9 módulos:
 
-### 1.2 Arquitectura (resumen)
+1. Autenticación
+2. Usuarios
+3. Centros y asignaciones
+4. Formularios
+5. Censos
+6. Llenado y envío
+7. Validación
+8. Reportes
+9. Notificaciones y auditoría
 
-SICEN es una aplicación web cliente-servidor de tres capas (presentación, lógica/API y datos). El detalle de cada capa, cómo se comunican y los patrones empleados está en la **sección 5**.
-
-### 1.3 Alcance
-
-El diseño cubre los cuatro perfiles de usuario definidos en la ERS (Jefatura DAE, Técnico DAE, Director de Centro Educativo, Supervisor de Centro Educativo) y los 20 requisitos funcionales (RF-001 a RF-020), agrupados en los módulos: Autenticación, Gestión de Formularios, Gestión de Censos, Envío y Validación de Datos, Reportes, Notificaciones, Auditoría y Gestión de Usuarios.
-
-Estado de implementación a la fecha de este documento: **implementados** RF-001 (autenticación), RF-002 (roles y permisos) y RF-019 (gestión de usuarios); los demás requisitos están **diseñados** (colecciones y endpoints definidos en las secciones 6 y 8) y se implementarán en los siguientes sprints.
-
-Fuera de alcance en esta fase: integración con los sistemas internos del MEP, aplicación móvil nativa e internacionalización (idiomas adicionales al español).
+**Estado:** los 20 RF están implementados y cubiertos por pruebas automatizadas (ver [PLAN_DE_PRUEBAS_SICEN.md](PLAN_DE_PRUEBAS_SICEN.md)).
 
 ---
 
-## 2. MODELADO DEL SISTEMA
+## 2. ANÁLISIS DEL DOMINIO
 
-### 2.1 Diagrama de Casos de Uso
+### 2.1 Diagrama de casos de uso
+Está en `diagramas/sicen_casos_uso.html`. Resumen de los actores y sus casos de uso principales:
 
-El diagrama de casos de uso, con los cuatro actores del sistema y sus interacciones principales, se encuentra en `diagramas/sicen_casos_uso.html`.
+| Actor | Casos de uso |
+|-------|--------------|
+| Jefatura DAE | Gestionar usuarios · Gestionar centros · Asignar técnico · Gestionar formularios · Configurar, abrir, pausar y cerrar censos · Ver reportes · Enviar comunicados · Consultar auditoría |
+| Técnico DAE | Revisar formularios recibidos · Ejecutar reglas de validación · Aceptar o devolver formularios · Ver reportes · Enviar comunicados a directores |
+| Director de Centro | Ver censos abiertos · Llenar el formulario · Guardar borrador · Enviar · Corregir y reenviar |
+| Supervisor de Centro | Consultar censos y avance · Ver reportes |
+| Todos | Iniciar y cerrar sesión · Ver perfil · Ver notificaciones · Cambiar el tema |
+
+### 2.2 Ciclo de vida del censo (máquina de estados)
+
+```mermaid
+stateDiagram-v2
+  [*] --> CONFIGURED: crear (RF-006)
+  CONFIGURED --> OPEN: abrir (RF-007)
+  OPEN --> PAUSED: pausar (RF-008)
+  PAUSED --> OPEN: reabrir (RF-007)
+  OPEN --> CLOSED: cerrar (RF-009)
+  PAUSED --> CLOSED: cerrar (RF-009)
+  CLOSED --> [*]
+```
+
+Cualquier otra transición responde **409**. Un censo solo se puede editar o eliminar en estado `CONFIGURED`.
+
+### 2.3 Ciclo de vida del formulario de un centro (envío)
+
+```mermaid
+stateDiagram-v2
+  [*] --> draft: el director abre el censo (RF-010)
+  draft --> draft: guardar borrador
+  draft --> submitted: enviar (RF-011)
+  submitted --> accepted: el técnico acepta (RF-013)
+  submitted --> returned: el técnico devuelve con comentario (RF-014)
+  returned --> submitted: el director corrige y reenvía
+  accepted --> [*]
+```
+
+Solo se puede editar en `draft` o `returned`, y siempre que el censo esté `OPEN`.
+
+### 2.4 Reglas de negocio principales
+
+| ID | Regla | Dónde se aplica |
+|----|-------|-----------------|
+| RN-01 | Un director dirige como máximo un centro. | Índice único parcial `centers.directorId` + `centerController` |
+| RN-02 | Un centro tiene un solo técnico activo. | Índice único parcial `assignments.centerId` (con `active: true`) |
+| RN-03 | Solo un formulario publicado se puede usar en un censo. | `censusController.ensurePublishedForm` |
+| RN-04 | Los campos de un formulario no cambian si un censo abierto, pausado o cerrado lo usa. | `formController.updateForm` (409) |
+| RN-05 | Hay un solo envío por centro y censo. | Índice único `submissions {censusId, centerId}` |
+| RN-06 | Estudiantes hombres + mujeres = matrícula total. | `services/submissionRules.runChecks` |
+| RN-07 | Solo se acepta un formulario que supera todas las reglas. | `submissionController.review` (409) |
+| RN-08 | Devolver un formulario exige un comentario de al menos 5 caracteres. | Esquema `Validation` + controlador |
+| RN-09 | Un técnico solo ve los centros que tiene asignados. | `submissionController.assertAccess` / `listSubmissions` |
+| RN-10 | Nadie cambia su propio rol ni desactiva o elimina su propia cuenta. | `userController` (400) |
 
 ---
 
 ## 3. INTERFAZ DE USUARIO (UI/UX)
 
-### 3.1 Wireframes
+### 3.1 De los wireframes a las pantallas implementadas
 
-Se definieron 9 wireframes de baja fidelidad que cubren los flujos principales de cada rol, disponibles en `diagramas/sicen_wireframes.html`:
+| Wireframe | Pantalla implementada | Rol | Requisitos |
+|-----------|-----------------------|-----|------------|
+| WF-01 Inicio de sesión | `index.html` | Todos | RF-001 |
+| — Panel principal | `dashboard.html` | Todos | RF-002 |
+| WF-02 Formulario censal | `mi-censo.html` | Director | RF-010, RF-011 |
+| WF-03 Constructor de formularios | `formularios.html` | Jefatura | RF-003, RF-004, RF-005 |
+| WF-04 Configuración de censo | `censos.html` | Jefatura (Supervisor solo lectura) | RF-006 a RF-009 |
+| WF-05 Panel de validación | `validacion.html` | Técnico | RF-012, RF-013, RF-014 |
+| WF-06 Gestión de usuarios | `usuarios.html` y `centros.html` | Jefatura | RF-002, RF-019, RF-020 |
+| WF-07 Reportes | `reportes.html` | Jefatura, Técnico, Supervisor | RF-015, RF-016 |
+| WF-08 Centro de notificaciones | `notificaciones.html` | Todos | RF-017 |
+| WF-09 Historial de auditoría | `auditoria.html` | Jefatura | RF-018 |
 
-| Código | Pantalla | Rol principal | Requisitos |
-|--------|----------|---------------|------------|
-| WF-01 | Inicio de sesión | Todos | RF-001 |
-| WF-02 | Formulario censal | Director de Centro | RF-010, RF-011 |
-| WF-03 | Constructor de formularios | Jefatura DAE | RF-003, RF-004, RF-005 |
-| WF-04 | Configuración de censo | Jefatura DAE | RF-006, RF-007, RF-008, RF-009 |
-| WF-05 | Panel de validación | Técnico DAE | RF-012, RF-013, RF-014 |
-| WF-06 | Gestión de usuarios | Jefatura DAE | RF-002, RF-019, RF-020 |
-| WF-07 | Reportes | Jefatura DAE / Técnico DAE | RF-015, RF-016, RF-017 |
-| WF-08 | Centro de notificaciones | Todos | RF-017 |
-| WF-09 | Historial de auditoría | Jefatura DAE | RF-018 |
+Los wireframes de baja fidelidad están en `diagramas/sicen_wireframes.html`.
 
-La relación completa entre cada requisito funcional y su wireframe correspondiente está documentada en `MATRIZ_TRAZABILIDAD_SICEN.md`, sección 2.
-
-### 3.2 Guía de Estilos
-
-En la implementación (Avance 1) la guía de estilos se alineó con el **Manual de Identidad Gráfica del MEP 2026-2030**, sustituyendo la paleta genérica de la versión 1.0:
+### 3.2 Guía de estilos (Manual de Identidad Gráfica del MEP 2026-2030)
 
 | Uso | Color | Hex |
 |-----|-------|-----|
-| Primario (encabezados, barra superior) | Azul marino MEP | `#021a53` |
-| Primario medio (botones, degradados) | Azul MEP | `#002e7a` |
-| Secundario | Azul | `#164687` |
+| Primario (barra superior, encabezados) | Azul marino MEP | `#021a53` |
+| Botones primarios | Azul MEP | `#002e7a` |
+| Secundario y enlaces | Azul | `#164687` |
 | Acento institucional | Dorado MEP | `#cfac65` |
-| Secundario neutro | Gris MEP | `#c1c5c8` |
-| Éxito / Activo | Verde | `#16a34a` |
-| Error / Inactivo | Rojo | `#dc2626` |
-| Fondo neutro | Gris azulado claro | `#eef1f6` |
+| Neutro | Gris MEP | `#c1c5c8` |
+| Fondo (modo claro) | Gris azulado | `#eef1f6` |
 
-**Tipografía:** Libre Baskerville (marca y títulos, serif institucional) e Inter (texto de interfaz). Escala: H1 28px/700, H2 19px/700, texto base 14px/400, texto auxiliar 12.5px.
+- **Tipografía:** Libre Baskerville (títulos, serif institucional) e Inter (interfaz). Las dos se sirven localmente desde `frontend/vendor/fonts`.
+- **Framework:** Bootstrap 5.3.3. La identidad del MEP se aplica sobrescribiendo las **variables CSS de Bootstrap** en `css/styles.css` (`--bs-primary`, `--bs-body-bg`, `--bs-list-group-active-bg`, `--bs-progress-bar-bg`, etc.), sin modificar Bootstrap.
+- **Componentes:**
+  - barra de navegación adaptable (`navbar-expand-xl`) con menú de usuario;
+  - tarjetas de módulo;
+  - tablas `table-responsive`;
+  - ventanas modales para crear, editar y confirmar;
+  - avisos (*toasts*) para los resultados;
+  - insignias de estado;
+  - barras de progreso.
 
-**Componentes base:** barra superior institucional con logo del MEP y chip de perfil, tarjetas de módulo con insignia circular e íconos de línea, botones primario (degradado azul) y secundario (contorno), píldoras de estado ("Abrir módulo", "Sin acceso", "Próximamente"), tablas de datos, ventanas modales (nuevo colaborador, detalle de usuario).
+### 3.3 Decisiones de interfaz que exige la rúbrica
 
-### 3.3 Restricciones de Usabilidad y Accesibilidad
+| Criterio | Cómo se cumple |
+|----------|----------------|
+| Bootstrap responsivo | Grid `row`/`col-12 col-md-* col-xl-*`, `row-cols-*`, `table-responsive`, `navbar-expand-xl`. Probado a 390 px sin desplazamiento horizontal. |
+| Sin estilos en línea | Ningún atributo `style=` ni bloque `<style>` en el HTML. Los anchos de las barras de progreso usan clases `.pct-0` … `.pct-100`. |
+| HTML semántico | `header`, `nav`, `main`, `section`, `article`, `aside` y `footer` en todas las páginas, con un enlace "Saltar al contenido". |
+| Texto alternativo | `alt` en todos los logotipos; los íconos decorativos llevan `aria-hidden="true"` y los botones de solo ícono, `aria-label`. |
+| Modo claro/oscuro y alto contraste (WCAG AA) | `data-bs-theme` (claro/oscuro), modo automático con `@media (prefers-color-scheme: dark)` y alto contraste con `[data-contrast='high']` y `@media (prefers-contrast: more)`. La preferencia se guarda en el navegador y se aplica antes de pintar la página (`js/theme.js`). |
+| Actualización dinámica sin recargar | Todas las altas, ediciones, cambios de estado y eliminaciones actualizan la tabla o la tarjeta en memoria. El contador de notificaciones se consulta cada 60 s. |
+| Errores sin `alert()` y sin envíos duplicados | Errores dentro del formulario (`.alert` con `role="alert"`), avisos (`UI.toast`), confirmaciones en modal (`UI.confirm`). `UI.setLoading` desactiva el botón y muestra un indicador mientras la petición está en curso. |
+| Validación en el cliente | Validación HTML5 (`required`, `minlength`, `pattern`, `min`/`max`, `type="email"`) con estilos de Bootstrap (`was-validated`, `invalid-feedback`), más reglas propias (fechas del censo, identificadores únicos de campo). |
 
-- Cumplimiento WCAG 2.1 nivel AA (contraste mínimo 4.5:1 en texto normal).
-- Navegación completa por teclado, con foco visible en todos los controles interactivos (las ventanas modales se cierran con `Esc`).
-- Etiquetas asociadas (`label`/`for`) en todos los campos de formulario; errores anunciados con `aria-live` para lectores de pantalla.
-- Diseño responsive: soporte desde 375px (móvil) hasta 1920px (escritorio), con puntos de quiebre en 768px y 1024px.
-- Textos redimensionables hasta 200% sin pérdida de contenido ni funcionalidad.
-- Iconografía siempre acompañada de texto o atributo `alt`/`aria-label`.
-- Estados de carga visibles ("Cargando...", "Registrando...", "Guardando...") en toda operación asíncrona.
+### 3.4 Accesibilidad
+- Etiquetas `label for` en todos los campos y `aria-live` en las regiones que cambian.
+- Foco visible y navegación completa por teclado: las filas de usuarios se abren con Enter y las modales se cierran con Esc.
+- `prefers-reduced-motion` desactiva las animaciones.
+- Contraste AA en ambos temas; el alto contraste usa texto blanco o amarillo sobre negro y bordes de 2 px.
 
 ---
 
 ## 4. DISEÑO DE NAVEGACIÓN
 
-### 4.1 Mapa de Sitio / Flujo de Navegación
+```mermaid
+flowchart TD
+  L[index.html<br/>Inicio de sesión] -->|JWT válido| D[dashboard.html<br/>Módulos según permisos]
+  D --> U[usuarios.html]:::j
+  D --> C[centros.html]:::j
+  D --> F[formularios.html]:::j
+  D --> CE[censos.html]:::js
+  D --> A[auditoria.html]:::j
+  D --> R[reportes.html]:::jts
+  D --> V[validacion.html]:::t
+  D --> M[mi-censo.html]:::d
+  D --> N[notificaciones.html]
+  classDef j fill:#e8edf7,stroke:#021a53
+  classDef js fill:#e8edf7,stroke:#cfac65
+  classDef jts fill:#fff6e0,stroke:#cfac65
+  classDef t fill:#e6f4ea,stroke:#198754
+  classDef d fill:#fde8e8,stroke:#b02a37
+```
 
-El flujo de navegación entre pantallas, organizado por tipo de usuario, está documentado en `diagramas/sicen_diagrama.html`. Desde la página de inicio de sesión (`index.html`), cada perfil accede al panel principal (`dashboard.html`), que muestra los módulos del sistema habilitados según los permisos de su rol. La sección "Gestión de usuarios" se despliega únicamente al abrir su módulo y solo para la Jefatura DAE.
+- La barra superior muestra solo los módulos permitidos (`NAV_ITEMS` en `js/layout.js`).
+- Si alguien abre una página sin permiso, se le redirige a `dashboard.html?sinacceso=1` con un aviso.
+- Si la sesión expira (401), se vuelve a `index.html?expirada=1`.
+
+El mapa interactivo de la versión 1.0 sigue en `diagramas/sicen_diagrama.html`.
 
 ---
 
 ## 5. ARQUITECTURA DEL SISTEMA
 
-### 5.1 Diagrama de arquitectura por capas
+### 5.1 Arquitectura por capas
 
 ![Arquitectura por capas de SICEN](diagramas/arquitectura_capas.png)
 
 | Capa | Responsabilidad | Componentes |
 |------|-----------------|-------------|
-| **1. Presentación (Frontend)** | Mostrar la interfaz, capturar datos del usuario, validar formato básico y consumir la API. No contiene reglas de negocio ni acceso directo a datos. | `index.html`, `dashboard.html`, `css/styles.css`, `js/auth.js`, `js/dashboard.js`, `js/session.js` |
-| **2. Lógica / API (Backend)** | Exponer la API REST, autenticar (JWT), autorizar por rol (RBAC), validar entradas y aplicar las reglas de negocio. | `server.js`, `routes/`, `middlewares/`, `controllers/`, `models/`, `utils/`, `config/` |
-| **3. Datos** | Persistir los documentos del sistema de forma segura y disponible. | MongoDB Atlas, base de datos `sicen` |
+| **1. Presentación** | Mostrar la interfaz, validar el formato de los datos, consumir la API y mostrar errores. No contiene reglas de negocio. | 11 páginas HTML, `css/styles.css`, `js/session.js`, `js/api.js`, `js/ui.js`, `js/layout.js`, `js/theme.js`, `js/pages/*.js`, `vendor/` |
+| **2. Lógica / API** | API REST: autenticación JWT, autorización por permisos, validación, reglas de negocio, auditoría y notificaciones. | `app.js`, `server.js`, `routes/`, `middlewares/`, `controllers/`, `services/`, `utils/`, `models/` |
+| **3. Datos** | Persistir los documentos. | MongoDB Atlas, base `sicen`, 10 colecciones |
+
+El backend también sirve el frontend como archivos estáticos (`express.static`). Así, `npm start` levanta todo el sistema en `http://localhost:4000`.
 
 ### 5.2 Comunicación entre capas
 
-| Origen → Destino | Protocolo / formato | Detalle |
-|------------------|---------------------|---------|
-| Presentación → API | HTTP REST, cuerpo JSON (`Content-Type: application/json`) | Peticiones con `fetch()`. Las rutas protegidas envían el encabezado `Authorization: Bearer <token>`. La URL base se configura en `js/session.js` (`SICEN_API_BASE_URL`, por defecto `http://localhost:4000/api`). CORS habilitado en el backend. |
-| API → Presentación | JSON + códigos HTTP | `200` OK, `201` creado, `400` datos inválidos, `401` no autenticado / token inválido, `403` rol sin permiso, `404` no encontrado, `409` duplicado (correo o usuario). Ante un `401`, el frontend borra la sesión y redirige al inicio de sesión. |
-| API → Datos | Mongoose (ODM) sobre el driver oficial de MongoDB, cadena `mongodb+srv` con TLS | Una única conexión al iniciar el servidor (`config/db.js`), con la cadena tomada de la variable de entorno `MONGODB_URI`. |
+| Origen → Destino | Protocolo | Detalle |
+|------------------|-----------|---------|
+| Presentación → API | HTTP REST + JSON | `Api.request()` (`js/api.js`) agrega `Authorization: Bearer <token>`. La URL base es `/api` si la página la sirve el backend, o `http://localhost:4000/api` en otro caso. |
+| API → Presentación | JSON + código HTTP | Éxito: `200`/`201` con `{ message, <recurso> }`. Error: `{ message }` con 400, 401, 403, 404, 409 o 500. Ante un 401, el cliente borra la sesión. |
+| API → Datos | Mongoose sobre `mongodb+srv` (TLS) | Una conexión al arrancar (`config/db.js`, `MONGODB_URI`). |
 
-**Flujo de una petición protegida (ejemplo: crear colaborador):**
+**Ejemplo: el técnico acepta un formulario.**
 
-1. `dashboard.js` envía `POST /api/users` con el token JWT y los datos del formulario.
-2. `routes/userRoutes.js` dirige la petición por la cadena de middlewares.
-3. `requireAuth` verifica la firma y vigencia del token y adjunta el usuario a `req.user`.
-4. `requireRole('Jefatura DAE')` comprueba el rol; si no coincide responde `403`.
-5. `userController.createUser` valida los datos (`utils/validators.js`), verifica que el rol exista y que no haya duplicados, cifra la contraseña con bcrypt y guarda el documento con el modelo `User`.
-6. MongoDB Atlas persiste el documento y la API responde `201` con el colaborador creado; el frontend recarga la tabla.
+1. `validacion.js` llama `PATCH /api/submissions/:id/accept`.
+2. Los middlewares se ejecutan en orden: `requireAuth` → `requirePermission('submissions:validate')` → `validateObjectId()`.
+3. `review('accepted')`:
+   - verifica que el técnico tenga asignado el centro;
+   - comprueba que el estado sea `submitted`;
+   - ejecuta `runChecks`; si alguna regla falla, responde 409;
+   - crea un documento `Validation`, actualiza el envío, registra `ACCEPT` en la auditoría y notifica al director.
+4. Responde `200 { message: "Formulario aceptado", submission }`. El frontend cierra la modal y recarga la bandeja sin refrescar la página.
 
-### 5.3 Patrones arquitectónicos empleados
+### 5.3 Manejo de errores
 
-| Patrón | Dónde se aplica | Justificación |
-|--------|-----------------|---------------|
-| **Arquitectura en capas (cliente-servidor de 3 capas)** | Separación Frontend / API / Base de datos | Aísla la interfaz de las reglas de negocio y de los datos: cada capa puede cambiar o escalar por separado (por ejemplo, otra interfaz podría consumir la misma API) y facilita el trabajo y las pruebas por partes. |
-| **MVC adaptado a API REST (Route – Controller – Model)** | `routes/` → `controllers/` → `models/`; la "vista" es el frontend estático que consume JSON | Ordena el backend por responsabilidad: las rutas solo definen endpoints, los controladores contienen la lógica y los modelos el esquema de datos. Es la organización estándar en Express y simplifica ubicar el código de cada requisito. |
-| **API REST (recursos + verbos HTTP)** | Toda la comunicación frontend–backend | Interfaz uniforme y sin estado (`GET` consulta, `POST` crea, `PATCH`/`PUT` modifica, `DELETE` elimina), fácil de documentar y de probar, y alineada con el stack del curso. |
-| **Cadena de middlewares (Chain of Responsibility)** | `requireAuth` → `requireRole` antes de cada controlador protegido | Centraliza la seguridad: cada eslabón valida una condición y corta la cadena si falla, sin repetir código de autenticación/autorización en cada controlador. |
-| **Control de acceso basado en roles (RBAC)** | Colección `roles` con lista de permisos; middleware `requireRole`; grid de módulos del frontend según `permissions` | Requisito RF-002: los cuatro perfiles del MEP tienen responsabilidades distintas; asociar permisos al rol (no al usuario) simplifica la administración y la auditoría. |
-| **Autenticación sin estado con token (JWT)** | `POST /api/auth/login` emite el token; `requireAuth` lo valida | El servidor no guarda sesiones en memoria: cada petición se autentica por sí misma, lo que facilita escalar el backend. El token expira (8 h por defecto). |
-| **ODM / Active Record (Mongoose)** | `models/User.js`, `models/Role.js` | Da esquema, tipos, campos obligatorios/únicos y validación a una base NoSQL que no los impone por sí sola, y encapsula las operaciones CRUD de cada colección. |
-| **Configuración externa (variables de entorno)** | `.env` / `.env.example`, `config/db.js` | Las credenciales (cadena de Atlas, secreto JWT) no se suben al repositorio y pueden cambiar entre entornos sin tocar el código. |
+| Situación | Respuesta | Componente |
+|-----------|-----------|------------|
+| Error de validación de Mongoose | 400 + primer mensaje del esquema | `middlewares/errorHandler.js` |
+| `ObjectId` mal formado | 400 "Identificador inválido" | `validateObjectId`, y `CastError` en el `errorHandler` |
+| JSON mal formado | 400 | `errorHandler` (`entity.parse.failed`) |
+| Clave duplicada (código 11000) | 409 | `errorHandler` |
+| Regla de negocio | `HttpError(4xx, mensaje)` | Controladores |
+| Ruta inexistente | 404 JSON | `notFound` |
+| Error inesperado | 500 "Error interno del servidor", sin detalles | `errorHandler` |
+
+Todos los controladores están envueltos en `asyncHandler`, así que cualquier excepción llega al manejador central. La auditoría (`utils/audit.js`) nunca interrumpe la operación principal.
+
+### 5.4 Patrones empleados
+
+| Patrón | Dónde | Justificación |
+|--------|-------|---------------|
+| Arquitectura en 3 capas | Frontend / API / Atlas | Separa la interfaz, las reglas de negocio y los datos. |
+| MVC adaptado a REST (Route → Controller → Model) | `routes/`, `controllers/`, `models/` | Organización estándar de Express: es fácil ubicar el código de cada RF. |
+| Cadena de middlewares | `requireAuth` → `requirePermission` → `validateObjectId` | La seguridad y las validaciones comunes se definen una sola vez. |
+| RBAC por permisos | `roles.permissions` + `requirePermission(...)` | Agregar un rol o mover un permiso no exige tocar las rutas. |
+| JWT sin estado | `authController.login` | No se guardan sesiones en el servidor. Como `requireAuth` recarga el usuario, la desactivación se aplica de inmediato. |
+| Servicio de dominio | `services/submissionRules.js` | Las reglas de validación están en un solo lugar y se usan al guardar, enviar y validar. |
+| Manejador de errores centralizado | `errorHandler` + `HttpError` + `asyncHandler` | Respuestas consistentes y sin filtrar detalles internos. |
+| Plantilla de página (frontend) | `Layout.init({ permission })` | Encabezado, menú, permisos, tema y pie de página comunes en todas las páginas. |
+| Configuración externa | `.env` / `.env.example` | Las credenciales quedan fuera del repositorio. |
 
 ---
 
@@ -157,162 +263,126 @@ El flujo de navegación entre pantallas, organizado por tipo de usuario, está d
 
 ![Diagrama de colecciones de SICEN](diagramas/modelo_colecciones.png)
 
-```mermaid
-erDiagram
-  ROLES ||--o{ USERS : "asigna rol"
-  USERS ||--o{ FORMS : "crea"
-  FORMS ||--o{ CENSUSES : "se usa en"
-  USERS ||--o{ CENSUSES : "configura"
-  CENTERS ||--o{ SUBMISSIONS : "remite"
-  CENSUSES ||--o{ SUBMISSIONS : "recibe"
-  SUBMISSIONS ||--o{ RESPONSES : "contiene"
-  SUBMISSIONS ||--o{ VALIDATIONS : "se valida en"
-  USERS ||--o{ NOTIFICATIONS : "recibe"
-  USERS ||--o{ AUDITLOGS : "genera"
-  USERS ||--o{ ASSIGNMENTS : "tecnico"
-  CENTERS ||--o{ ASSIGNMENTS : "centro"
-  USERS |o--o| CENTERS : "dirige"
-```
+Las relaciones se modelan **por referencia** (`ObjectId`), salvo dos casos:
 
-Al ser MongoDB una base de datos documental, las relaciones se modelan **por referencia** (`ObjectId`) y no con llaves foráneas; la obligatoriedad, unicidad y validaciones se implementan con los esquemas de Mongoose y con validaciones en los controladores. Todas las colecciones incluyen `_id` (ObjectId, generado automáticamente, único).
+- **Campos del formulario:** embebidos en `forms.fields`, porque siempre se leen junto con el formulario.
+- **Respuestas del centro:** embebidas en `submissions.responses`. Se leen y se escriben siempre juntas y el documento queda pequeño (decenas de campos). Además, el envío y sus respuestas se guardan en **una sola escritura atómica**. Por esta decisión desaparece la colección `responses` de la versión 2.0.
 
-**Estado:** `users` y `roles` están **implementadas** (`backend/models/`). Las demás colecciones están **diseñadas** para los siguientes sprints. Se agregó la colección `centers` (centros educativos), necesaria para modelar los envíos por centro (RF-010/011) y la asignación de técnicos (RF-020).
+Todas las colecciones tienen `_id` (ObjectId) y, cuando aplica, `createdAt`/`updatedAt` (`timestamps`).
 
-### 6.2 Diccionario de datos por colección
+### 6.2 Diccionario de datos
 
-#### `roles` — Implementada (RF-002)
+#### `roles` (RF-002)
+| Campo | Tipo | Oblig. | Único | Validación |
+|-------|------|:-----:|:----:|------------|
+| `name` | String | Sí | Sí | `trim`. Valores: Jefatura DAE, Técnico DAE, Director de Centro Educativo, Supervisor de Centro Educativo. |
+| `description` | String | No | No | `trim` |
+| `permissions` | [String] | No | No | Formato `recurso:acción` |
 
-| Campo | Tipo | Obligatorio | Único | Reglas de validación |
-|-------|------|:-----------:|:-----:|----------------------|
-| `name` | String | Sí | Sí | Se recortan espacios (`trim`). Valores definidos por la semilla: Jefatura DAE, Técnico DAE, Director de Centro Educativo, Supervisor de Centro Educativo. |
-| `description` | String | No | No | `trim`. |
-| `permissions` | [String] | No | No | Por defecto `[]`. Formato `recurso:acción` (ej. `users:manage`, `forms:fill`). |
-| `createdAt` | Date | Auto | No | Generado por `timestamps`. |
+#### `users` (RF-001, RF-019)
+| Campo | Tipo | Oblig. | Único | Validación |
+|-------|------|:-----:|:----:|------------|
+| `username` | String | Sí | Sí | 3 a 40 caracteres, `trim` |
+| `fullName` | String | No | No | Máximo 100 caracteres |
+| `email` | String | Sí | Sí | Minúsculas y formato de correo |
+| `passwordHash` | String | Sí | No | Hash bcrypt (10 rondas) de una contraseña de al menos 8 caracteres |
+| `roleId` | ObjectId → roles | Sí | No | El rol debe existir |
+| `status` | String | Sí (por defecto) | No | `active` o `inactive` |
 
-#### `users` — Implementada (RF-001, RF-019)
+#### `centers` (RF-020)
+| Campo | Tipo | Oblig. | Único | Validación |
+|-------|------|:-----:|:----:|------------|
+| `code` | String | Sí | Sí | Mayúsculas, `^[A-Z0-9-]{3,15}$` |
+| `name` | String | Sí | No | 3 a 120 caracteres |
+| `region` | String | Sí | No | Dirección regional del MEP |
+| `circuit` | String | No | No | `trim` |
+| `directorId` | ObjectId → users | No | Sí (si existe) | Debe tener el rol Director (índice único parcial) |
+| `status` | String | Sí (por defecto) | No | `active` o `inactive` |
 
-| Campo | Tipo | Obligatorio | Único | Reglas de validación |
-|-------|------|:-----------:|:-----:|----------------------|
-| `username` | String | Sí | Sí | `trim`; mínimo 3 caracteres. |
-| `email` | String | Sí | Sí | `trim` y minúsculas; formato de correo válido (`texto@dominio.ext`). |
-| `passwordHash` | String | Sí | No | Contraseña de mínimo 8 caracteres, guardada solo como hash bcrypt (10 rondas). Nunca se devuelve en las respuestas. |
-| `roleId` | ObjectId → `roles` | Sí | No | El rol debe existir; solo la Jefatura DAE puede asignar roles distintos al de Director de Centro. |
-| `status` | String | Sí (por defecto) | No | Enumeración `active` / `inactive`; por defecto `active`. Un usuario `inactive` no puede iniciar sesión. Nadie puede cambiar el estado de su propia cuenta. |
-| `createdAt` / `updatedAt` | Date | Auto | No | Generados por `timestamps` ("fecha de alta" en la interfaz). |
+#### `assignments` (RF-020)
+| Campo | Tipo | Oblig. | Único | Validación |
+|-------|------|:-----:|:----:|------------|
+| `technicianId` | ObjectId → users | Sí | No | Debe tener el rol Técnico DAE |
+| `centerId` | ObjectId → centers | Sí | Sí si `active` | Índice único parcial |
+| `assignedAt` | Date | Sí (por defecto) | No | — |
+| `active` | Boolean | Sí (por defecto) | No | Pasa a `false` al reasignar o quitar |
 
-#### `centers` — Diseñada (RF-010, RF-011, RF-020)
+#### `forms` (RF-003 a RF-005)
+| Campo | Tipo | Oblig. | Único | Validación |
+|-------|------|:-----:|:----:|------------|
+| `title` | String | Sí | No | 3 a 150 caracteres |
+| `description` | String | No | No | Máximo 500 caracteres |
+| `fields[]` | Subdocumento | Sí | — | Al menos 1 campo; `fieldId` únicos; un campo de selección necesita al menos 2 opciones |
+| `fields.fieldId` | String | Sí | En el formulario | `^[a-z][a-z0-9_]{1,39}$` |
+| `fields.label` | String | Sí | No | Máximo 120 caracteres |
+| `fields.type` | String | Sí | No | `text`, `number`, `select`, `date` o `boolean` |
+| `fields.required` / `options` / `min` / `max` | Boolean / [String] / Number | No | No | — |
+| `status` | String | Sí (por defecto) | No | `draft`, `published` o `archived` |
+| `isDeleted` | Boolean | Sí (por defecto) | No | Borrado lógico |
+| `createdBy` | ObjectId → users | Sí | No | — |
 
-| Campo | Tipo | Obligatorio | Único | Reglas de validación |
-|-------|------|:-----------:|:-----:|----------------------|
-| `code` | String | Sí | Sí | Código oficial del centro educativo del MEP. |
-| `name` | String | Sí | No | Mínimo 3 caracteres. |
-| `region` | String | Sí | No | Dirección Regional de Educación. |
-| `circuit` | String | No | No | Circuito escolar. |
-| `directorId` | ObjectId → `users` | No | Sí (si existe) | El usuario debe tener rol Director de Centro Educativo. |
-| `status` | String | Sí | No | `active` / `inactive`; por defecto `active`. |
+#### `censuses` (RF-006 a RF-009)
+| Campo | Tipo | Oblig. | Único | Validación |
+|-------|------|:-----:|:----:|------------|
+| `name` | String | Sí | No | 3 a 150 caracteres |
+| `year` | Number | Sí | No | De 2020 a 2100 |
+| `formId` | ObjectId → forms | Sí | No | El formulario debe estar publicado |
+| `startDate` / `endDate` | Date | Sí | No | `endDate` posterior a `startDate` |
+| `status` | String | Sí (por defecto) | No | `CONFIGURED`, `OPEN`, `PAUSED` o `CLOSED` |
+| `createdBy` | ObjectId → users | Sí | No | — |
 
-#### `forms` — Diseñada (RF-003, RF-004, RF-005)
+#### `submissions` (RF-010 a RF-014)
+| Campo | Tipo | Oblig. | Único | Validación |
+|-------|------|:-----:|:----:|------------|
+| `censusId` + `centerId` | ObjectId | Sí | Sí (compuesto) | Un envío por centro y censo |
+| `status` | String | Sí (por defecto) | No | `draft`, `submitted`, `accepted` o `returned` |
+| `responses[]` | `{ fieldId, value }` | No | — | Tipo y rango según el campo (`submissionRules`) |
+| `submittedBy` / `submittedAt` / `validatedAt` | ObjectId / Date | No | No | — |
+| `lastComment` | String | No | No | Último comentario del técnico |
 
-| Campo | Tipo | Obligatorio | Único | Reglas de validación |
-|-------|------|:-----------:|:-----:|----------------------|
-| `title` | String | Sí | No | Mínimo 3 caracteres. |
-| `description` | String | No | No | Máximo 500 caracteres. |
-| `structure` | [Object] | Sí | No | Al menos un campo. Cada campo: `fieldId` (único dentro del formulario), `label`, `type` (`text` / `number` / `select` / `date` / `boolean`), `required` (Boolean), `options` (obligatorio si `type = select`). |
-| `status` | String | Sí | No | `draft` / `published` / `archived`; por defecto `draft`. |
-| `isDeleted` | Boolean | Sí | No | Borrado lógico (RF-005); por defecto `false`. No se puede eliminar un formulario usado por un censo abierto. |
-| `createdBy` | ObjectId → `users` | Sí | No | Usuario con rol Jefatura DAE. |
-| `createdAt` / `updatedAt` | Date | Auto | No | `timestamps`. |
+#### `validations` (RF-012 a RF-014)
+| Campo | Tipo | Oblig. | Único | Validación |
+|-------|------|:-----:|:----:|------------|
+| `submissionId` | ObjectId → submissions | Sí | No | — |
+| `technicianId` | ObjectId → users | Sí | No | — |
+| `result` | String | Sí | No | `accepted` o `returned` |
+| `comment` | String | Condicional | No | Al menos 5 caracteres si `returned`; máximo 1000 |
+| `checks[]` | `{ rule, passed, message }` | No | — | Resultado de las reglas en ese momento |
 
-#### `censuses` — Diseñada (RF-006 a RF-009)
+#### `notifications` (RF-017)
+| Campo | Tipo | Oblig. | Único | Validación |
+|-------|------|:-----:|:----:|------------|
+| `userId` | ObjectId → users | Sí | No | — |
+| `title` | String | Sí | No | Máximo 120 caracteres |
+| `message` | String | Sí | No | Máximo 1000 caracteres |
+| `type` | String | Sí (por defecto) | No | `info`, `alert` o `reminder` |
+| `read` | Boolean | Sí (por defecto) | No | — |
 
-| Campo | Tipo | Obligatorio | Único | Reglas de validación |
-|-------|------|:-----------:|:-----:|----------------------|
-| `name` | String | Sí | No | Mínimo 3 caracteres. |
-| `year` | Number | Sí | No | Año de 4 dígitos. |
-| `formId` | ObjectId → `forms` | Sí | No | El formulario debe estar `published`. |
-| `startDate` | Date | Sí | No | — |
-| `endDate` | Date | Sí | No | Debe ser posterior a `startDate`. |
-| `status` | String | Sí | No | `CONFIGURED` → `OPEN` ⇄ `PAUSED` → `CLOSED`; por defecto `CONFIGURED`. Un censo `CLOSED` no cambia de estado. |
-| `createdBy` | ObjectId → `users` | Sí | No | Jefatura DAE. |
-
-#### `submissions` — Diseñada (RF-010, RF-011, RF-013, RF-014)
-
-| Campo | Tipo | Obligatorio | Único | Reglas de validación |
-|-------|------|:-----------:|:-----:|----------------------|
-| `censusId` | ObjectId → `censuses` | Sí | Sí (compuesto con `centerId`) | Un solo envío por centro y censo. |
-| `centerId` | ObjectId → `centers` | Sí | Sí (compuesto) | — |
-| `status` | String | Sí | No | `draft` / `submitted` / `accepted` / `returned`; por defecto `draft`. Solo se puede enviar si el censo está `OPEN` y todos los campos obligatorios tienen respuesta. |
-| `submittedBy` | ObjectId → `users` | No | No | Director del centro. |
-| `submittedAt` / `validatedAt` | Date | No | No | Se registran al enviar y al validar. |
-
-#### `responses` — Diseñada (RF-010, RF-012)
-
-| Campo | Tipo | Obligatorio | Único | Reglas de validación |
-|-------|------|:-----------:|:-----:|----------------------|
-| `submissionId` | ObjectId → `submissions` | Sí | Sí (compuesto con `fieldId`) | — |
-| `fieldId` | String | Sí | Sí (compuesto) | Debe existir en la `structure` del formulario del censo. |
-| `value` | Mixed | Según campo | No | El tipo debe coincidir con el `type` del campo. |
-
-#### `validations` — Diseñada (RF-012, RF-013, RF-014)
-
-| Campo | Tipo | Obligatorio | Único | Reglas de validación |
-|-------|------|:-----------:|:-----:|----------------------|
-| `submissionId` | ObjectId → `submissions` | Sí | No | El envío debe estar `submitted`. |
-| `technicianId` | ObjectId → `users` | Sí | No | Técnico DAE asignado al centro. |
-| `result` | String | Sí | No | `accepted` / `returned`. |
-| `comment` | String | Condicional | No | Obligatorio si `result = returned` (RF-014). |
-| `checks` | [Object] | No | No | Resultado de reglas automáticas: `rule`, `passed`, `message`. |
-| `createdAt` | Date | Auto | No | `timestamps`. |
-
-#### `notifications` — Diseñada (RF-017)
-
-| Campo | Tipo | Obligatorio | Único | Reglas de validación |
-|-------|------|:-----------:|:-----:|----------------------|
-| `userId` | ObjectId → `users` | Sí | No | Destinatario. |
-| `title` | String | Sí | No | Máximo 120 caracteres. |
-| `message` | String | Sí | No | — |
-| `type` | String | Sí | No | `info` / `alert` / `reminder`. |
-| `read` | Boolean | Sí | No | Por defecto `false`. |
-| `createdAt` | Date | Auto | No | `timestamps`. |
-
-#### `auditLogs` — Diseñada (RF-018)
-
-| Campo | Tipo | Obligatorio | Único | Reglas de validación |
-|-------|------|:-----------:|:-----:|----------------------|
-| `userId` | ObjectId → `users` | Sí | No | Usuario que ejecuta la acción. |
-| `action` | String | Sí | No | `LOGIN`, `CREATE`, `UPDATE`, `DELETE`, `STATUS_CHANGE`. |
-| `resourceType` | String | Sí | No | Colección afectada (`users`, `forms`, `censuses`, ...). |
-| `resourceId` | ObjectId | No | No | Documento afectado. |
-| `changes` | Mixed | No | No | Valores anteriores y nuevos. |
-| `ip` | String | No | No | Dirección IP de origen. |
-| `timestamp` | Date | Sí | No | Por defecto la fecha actual. Los registros son de solo inserción (no se editan ni eliminan). |
-
-#### `assignments` — Diseñada (RF-020)
-
-| Campo | Tipo | Obligatorio | Único | Reglas de validación |
-|-------|------|:-----------:|:-----:|----------------------|
-| `technicianId` | ObjectId → `users` | Sí | No | El usuario debe tener rol Técnico DAE y estar `active`. |
-| `centerId` | ObjectId → `centers` | Sí | Sí entre asignaciones activas | Un centro tiene como máximo un técnico activo. |
-| `assignedAt` | Date | Sí | No | Por defecto la fecha actual. |
-| `active` | Boolean | Sí | No | Por defecto `true`; al reasignar se desactiva la anterior. |
+#### `auditlogs` (RF-018)
+| Campo | Tipo | Oblig. | Validación |
+|-------|------|:-----:|------------|
+| `userId` | ObjectId → users | No | — |
+| `action` | String | Sí | `LOGIN`, `CREATE`, `UPDATE`, `DELETE`, `STATUS_CHANGE`, `SUBMIT`, `ACCEPT`, `RETURN`, `ASSIGN` o `UNASSIGN` |
+| `resourceType` / `resourceId` | String / ObjectId | Sí / No | — |
+| `details` | Mixed | No | Datos clave de la operación (nunca contraseñas) |
+| `ip` / `timestamp` | String / Date | No / Sí (por defecto) | — |
 
 ### 6.3 Relaciones y cardinalidad
 
-| Relación | Cardinalidad | Implementación (referencia) | Descripción |
-|----------|:------------:|-----------------------------|-------------|
-| `roles` — `users` | 1 : N | `users.roleId` | Un rol se asigna a muchos usuarios; cada usuario tiene exactamente un rol. |
-| `users` — `centers` | 1 : 0..1 | `centers.directorId` | Un director dirige a lo sumo un centro; un centro tiene a lo sumo un director registrado. |
-| `users` — `forms` | 1 : N | `forms.createdBy` | La Jefatura DAE crea muchos formularios. |
-| `forms` — `censuses` | 1 : N | `censuses.formId` | Un formulario puede reutilizarse en varios censos (por ejemplo, de distintos años). |
-| `users` — `censuses` | 1 : N | `censuses.createdBy` | La Jefatura DAE configura muchos censos. |
-| `censuses` — `submissions` | 1 : N | `submissions.censusId` | Un censo recibe un envío por cada centro. |
-| `centers` — `submissions` | 1 : N | `submissions.centerId` | Un centro remite un envío por censo (único compuesto `censusId + centerId`). |
-| `submissions` — `responses` | 1 : N | `responses.submissionId` | Un envío contiene una respuesta por campo del formulario. |
-| `submissions` — `validations` | 1 : N | `validations.submissionId` | Un envío puede validarse varias veces (por ejemplo, tras ser devuelto y reenviado). |
-| `users` — `validations` | 1 : N | `validations.technicianId` | Un técnico registra muchas validaciones. |
-| `users` — `notifications` | 1 : N | `notifications.userId` | Un usuario recibe muchas notificaciones. |
-| `users` — `auditLogs` | 1 : N | `auditLogs.userId` | Cada acción auditada pertenece a un usuario. |
-| `users` (Técnico) — `centers` | N : M | Colección intermedia `assignments` | Un técnico atiende varios centros y, en el tiempo, un centro puede tener varios técnicos (uno activo a la vez). |
+| Relación | Card. | Referencia |
+|----------|:----:|------------|
+| roles — users | 1 : N | `users.roleId` |
+| users (director) — centers | 1 : 0..1 | `centers.directorId` |
+| users (técnico) — centers | N : M en el tiempo, 1 activo | `assignments` |
+| users — forms / censuses | 1 : N | `createdBy` |
+| forms — censuses | 1 : N | `censuses.formId` |
+| censuses — submissions | 1 : N | `submissions.censusId` |
+| centers — submissions | 1 : N (1 por censo) | `submissions.centerId` |
+| submissions — validations | 1 : N | `validations.submissionId` |
+| users — notifications / auditlogs | 1 : N | `userId` |
+
+### 6.4 Índices
+`users.email` y `users.username` (únicos), `roles.name` (único), `centers.code` (único), `centers.directorId` (único parcial), `assignments.centerId` (único parcial con `active: true`), `submissions {censusId, centerId}` (único), `validations {submissionId, createdAt}`, `notifications {userId, createdAt}`, `auditlogs {timestamp}` y `{userId, timestamp}`.
 
 ---
 
@@ -320,142 +390,132 @@ Al ser MongoDB una base de datos documental, las relaciones se modelan **por ref
 
 ```
 SICEN/
-├── backend/                     API REST (Node.js + Express)
-│   ├── config/
-│   │   └── db.js                Conexión única a MongoDB Atlas con Mongoose
-│   ├── controllers/             Lógica de cada recurso (casos de uso)
-│   │   ├── authController.js    Registro e inicio de sesión (JWT)
-│   │   ├── userController.js    Perfil, listado, alta y cambio de estado de usuarios
-│   │   └── roleController.js    Listado de roles
-│   ├── middlewares/             Filtros previos a los controladores
-│   │   ├── authMiddleware.js    requireAuth: valida el token JWT
-│   │   └── roleMiddleware.js    requireRole: autorización por rol (RBAC)
-│   ├── models/                  Esquemas Mongoose (colecciones)
-│   │   ├── User.js
-│   │   └── Role.js
-│   ├── routes/                  Definición de endpoints por recurso
-│   │   ├── authRoutes.js        /api/auth
-│   │   ├── userRoutes.js        /api/users
-│   │   └── roleRoutes.js        /api/roles
-│   ├── seed/                    Datos iniciales
-│   │   ├── roleDefinitions.js   Definición única de los 4 roles y sus permisos
-│   │   ├── seedRoles.js         Carga los roles base
-│   │   └── seedUsers.js         Carga un usuario de demostración por rol
-│   ├── utils/
-│   │   └── validators.js        Validación de correo y textos
-│   ├── .env.example             Plantilla de variables de entorno (sin credenciales)
-│   ├── package.json             Dependencias y scripts (start, dev, seed:*)
-│   └── server.js                Punto de entrada: middlewares globales, rutas y arranque
-├── frontend/                    Interfaz web estática (HTML/CSS/JS)
-│   ├── css/
-│   │   └── styles.css           Estilos con la identidad gráfica del MEP
-│   ├── img/                     Logos oficiales del MEP y favicons
-│   ├── js/
-│   │   ├── session.js           URL de la API y manejo del token en localStorage
-│   │   ├── auth.js              Lógica del inicio de sesión
-│   │   └── dashboard.js         Panel principal, módulos por rol y gestión de usuarios
-│   ├── index.html               Pantalla de inicio de sesión (WF-01)
-│   └── dashboard.html           Panel principal (WF-06 Gestión de usuarios)
-├── diagramas/                   Casos de uso, navegación, wireframes, arquitectura y colecciones
-├── docs/                        Documentos en formato Word (bitácora)
-├── ERS_SICEN_COMPLETA.md        Especificación de requisitos
-├── ESPECIFICACION_DISENO_SICEN.md  Este documento
-├── MATRIZ_TRAZABILIDAD_SICEN.md Trazabilidad requisito → historia → componente → endpoint
-├── BITACORA_SICEN.md            Bitácora del proyecto
-└── README.md                    Instalación y ejecución
+├── backend/
+│   ├── server.js                Arranque: valida JWT_SECRET, conecta a Atlas y escucha en PORT
+│   ├── app.js                   Express: CORS, JSON, rutas /api/*, frontend estático y errores
+│   ├── config/db.js             connectDB(uri, dbName)
+│   ├── models/                  User, Role, Center, Assignment, Form, Census, Submission,
+│   │                            Validation, Notification, AuditLog
+│   ├── controllers/             auth, user, role, center, assignment, form, census,
+│   │                            submission, report, notification, audit
+│   ├── routes/                  Un archivo por recurso (11)
+│   ├── middlewares/             authMiddleware (requireAuth), permissionMiddleware
+│   │                            (requirePermission, hasPermission), validateObjectId, errorHandler
+│   ├── services/                submissionRules (normalizar, validar y reglas de coherencia)
+│   ├── utils/                   asyncHandler, httpError, audit, notify, validators
+│   ├── seed/                    roleDefinitions, seedHelpers, seedRoles, seedUsers, seedSample
+│   ├── tests/                   01..04 *.test.js (48 casos), helpers, run-atlas, performance
+│   ├── .env.example
+│   └── package.json
+├── frontend/
+│   ├── index.html … auditoria.html   11 páginas
+│   ├── css/styles.css           Identidad MEP, temas y alto contraste
+│   ├── js/theme.js              Aplica el tema antes de pintar la página
+│   ├── js/session.js            Token, usuario y permisos
+│   ├── js/api.js                Cliente REST y manejo de 401
+│   ├── js/ui.js                 Toasts, modales, carga, validación, formato
+│   ├── js/layout.js             Encabezado, menú por permisos, perfil, tema, notificaciones
+│   ├── js/pages/*.js            Lógica de cada página
+│   ├── img/                     Logotipos del MEP
+│   └── vendor/                  Bootstrap 5.3.3, Bootstrap Icons 1.11.3, fuentes
+├── diagramas/                   Casos de uso, navegación, wireframes, arquitectura, colecciones
+└── *.md                         ERS, diseño, matriz, plan de pruebas, bitácora, README
 ```
-
-Para los módulos siguientes se mantendrá la misma convención: por cada recurso nuevo se agregará un modelo en `models/`, un controlador en `controllers/` y su archivo de rutas en `routes/` (por ejemplo `Form.js` / `formController.js` / `formRoutes.js`), y en el frontend una página HTML con su script en `js/`.
 
 ---
 
 ## 8. API REST
 
-**URL base:** `http://localhost:4000/api` (local). Todas las peticiones y respuestas usan JSON. Acceso: **Público** (sin token), **Autenticado** (token JWT válido) o un rol específico (token + `requireRole`).
+Prefijo base: `/api`. Las rutas marcadas "Autenticado" piden solo un token válido.
 
-### 8.1 Endpoints implementados
+| RF | Método | Endpoint | Descripción | Permiso requerido |
+|----|--------|----------|-------------|-------------------|
+| — | GET | `/health` | Estado del servicio | Público |
+| RF-001 | POST | `/auth/login` | Inicio de sesión: devuelve token, rol y permisos | Público |
+| RF-001 | POST | `/auth/register` | Registro público (siempre como Director) | Público |
+| RF-001 | GET | `/users/me` | Perfil propio, con permisos y centro | Autenticado |
+| RF-002 | GET | `/roles` | Roles y permisos | `users:manage` o `notifications:send` |
+| RF-019 | GET | `/users?role=&status=` | Lista de usuarios | `users:manage` |
+| RF-019 | POST | `/users` | Alta de colaborador con rol | `users:manage` |
+| RF-019 | GET | `/users/:id` | Detalle | `users:manage` |
+| RF-019 | PUT | `/users/:id` | Editar datos, rol y contraseña | `users:manage` |
+| RF-019 | PATCH | `/users/:id/status` | Activar o desactivar | `users:manage` |
+| RF-019 | DELETE | `/users/:id` | Eliminar | `users:manage` |
+| RF-020 | GET | `/centers?region=` | Lista de centros, con director y técnico | `centers:manage` o `reports:view` |
+| RF-020 | POST | `/centers` | Crear centro | `centers:manage` |
+| RF-020 | GET | `/centers/:id` | Detalle | `centers:manage` |
+| RF-020 | PUT | `/centers/:id` | Editar | `centers:manage` |
+| RF-020 | DELETE | `/centers/:id` | Eliminar (409 si tiene envíos) | `centers:manage` |
+| RF-020 | GET | `/assignments?all=` | Asignaciones activas o todas | `assignments:manage` |
+| RF-020 | POST | `/assignments` | Asignar o reasignar técnico | `assignments:manage` |
+| RF-020 | DELETE | `/assignments/:id` | Finalizar asignación | `assignments:manage` |
+| RF-003 | GET | `/forms?status=` | Lista de formularios | `forms:manage` |
+| RF-003 | POST | `/forms` | Crear | `forms:manage` |
+| RF-003 | GET | `/forms/:id` | Detalle | `forms:manage` |
+| RF-004 | PUT | `/forms/:id` | Editar o publicar | `forms:manage` |
+| RF-005 | DELETE | `/forms/:id` | Borrado lógico | `forms:manage` |
+| RF-006 | GET | `/censuses?status=` | Lista con avance (los directores solo ven los abiertos) | Autenticado |
+| RF-006 | POST | `/censuses` | Configurar censo | `census:manage` |
+| RF-006 | GET | `/censuses/:id` | Detalle | Autenticado |
+| RF-006 | PUT | `/censuses/:id` | Editar (solo en CONFIGURED) | `census:manage` |
+| RF-006 | DELETE | `/censuses/:id` | Eliminar (solo en CONFIGURED y sin envíos) | `census:manage` |
+| RF-007 | PATCH | `/censuses/:id/open` | Abrir y notificar | `census:manage` |
+| RF-008 | PATCH | `/censuses/:id/pause` | Pausar | `census:manage` |
+| RF-009 | PATCH | `/censuses/:id/close` | Cerrar | `census:manage` |
+| RF-010 | GET | `/submissions/my/:censusId` | Formulario del centro del director (crea el borrador) | `forms:fill` |
+| RF-010 | PUT | `/submissions/:id/responses` | Guardar borrador | `forms:fill` |
+| RF-011 | POST | `/submissions/:id/submit` | Enviar para validación | `forms:submit` |
+| RF-012 | GET | `/submissions?censusId=&status=` | Bandeja (el técnico ve solo sus centros) | `submissions:validate` o `submissions:view` |
+| RF-012 | GET | `/submissions/:id` | Detalle con historial | Autenticado + acceso al centro |
+| RF-012 | GET | `/submissions/:id/checks` | Ejecutar reglas | `submissions:validate` |
+| RF-013 | PATCH | `/submissions/:id/accept` | Aceptar | `submissions:validate` |
+| RF-014 | PATCH | `/submissions/:id/return` | Devolver con comentario | `submissions:validate` |
+| RF-015 | GET | `/reports?censusId=&region=&scope=` | Reporte consolidado | `reports:view` |
+| RF-016 | GET | `/reports/export?censusId=&region=` | Descarga CSV | `reports:view` |
+| RF-017 | GET | `/notifications` | Mis notificaciones y cantidad sin leer | Autenticado |
+| RF-017 | POST | `/notifications` | Comunicado a un rol | `notifications:send` |
+| RF-017 | PATCH | `/notifications/read-all` | Marcar todas como leídas | Autenticado |
+| RF-017 | PATCH | `/notifications/:id/read` | Marcar una como leída | Autenticado (propia) |
+| RF-017 | DELETE | `/notifications/:id` | Eliminar | Autenticado (propia) |
+| RF-018 | GET | `/audit-logs?action=&resourceType=&from=&to=&page=&limit=` | Historial paginado | `audit:view` |
 
-| Requerimiento | Método | Ruta | Descripción | Acceso |
-|---------------|--------|------|-------------|--------|
-| RF-001 | POST | `/api/auth/login` | Autentica con correo y contraseña. Devuelve un token JWT (vigencia 8 h) y los datos básicos del usuario. Usuarios inactivos o credenciales incorrectas reciben `401`. | Público |
-| RF-001 | POST | `/api/auth/register` | Registro público de un usuario. Siempre asigna el rol Director de Centro Educativo. Valida usuario (≥3), correo y contraseña (≥8); `409` si el correo o usuario ya existe. | Público |
-| RF-001, RF-002 | GET | `/api/users/me` | Devuelve el perfil del usuario autenticado con su rol y la lista de permisos del rol (usada por el frontend para habilitar módulos). | Autenticado |
-| RF-019 | GET | `/api/users` | Lista todos los usuarios (usuario, correo, rol, estado, fecha de alta), del más reciente al más antiguo. | Jefatura DAE |
-| RF-019, RF-002 | POST | `/api/users` | Registra un colaborador y le asigna un rol existente. `400` si faltan datos o el rol no existe; `409` si está duplicado. | Jefatura DAE |
-| RF-019 | PATCH | `/api/users/:id/status` | Activa o desactiva la cuenta de un colaborador (`active` / `inactive`). No permite cambiar la propia cuenta. | Jefatura DAE |
-| RF-002 | GET | `/api/roles` | Lista los roles del sistema (nombre y descripción) para asignarlos al crear colaboradores. | Jefatura DAE |
-| — (soporte) | GET | `/api/health` | Verificación del estado del servicio (monitoreo). | Público |
-
-### 8.2 Endpoints diseñados (siguientes sprints)
-
-| Requerimiento | Método | Ruta | Descripción | Acceso |
-|---------------|--------|------|-------------|--------|
-| RF-002 | PATCH | `/api/users/:id/role` | Cambia el rol de un usuario. | Jefatura DAE |
-| RF-019 | PUT | `/api/users/:id` | Edita los datos de un colaborador (usuario, correo). | Jefatura DAE |
-| RF-003 | POST | `/api/forms` | Crea un formulario censal con su estructura de campos. | Jefatura DAE |
-| RF-003, RF-004 | GET | `/api/forms` | Lista los formularios no eliminados (filtro por estado). | Jefatura DAE |
-| RF-003, RF-004 | GET | `/api/forms/:id` | Obtiene un formulario con su estructura. | Jefatura DAE |
-| RF-004 | PUT | `/api/forms/:id` | Modifica título, descripción o campos de un formulario. | Jefatura DAE |
-| RF-005 | DELETE | `/api/forms/:id` | Elimina un formulario (borrado lógico, `isDeleted = true`). | Jefatura DAE |
-| RF-006 | POST | `/api/censuses` | Crea y configura un censo (formulario, año, fechas). | Jefatura DAE |
-| RF-006 | PUT | `/api/censuses/:id` | Modifica la configuración de un censo aún no abierto. | Jefatura DAE |
-| RF-006 | GET | `/api/censuses` | Lista los censos y su estado. | Autenticado |
-| RF-007 | PATCH | `/api/censuses/:id/open` | Abre el censo para recibir formularios. | Jefatura DAE |
-| RF-008 | PATCH | `/api/censuses/:id/pause` | Pausa temporalmente el censo. | Jefatura DAE |
-| RF-009 | PATCH | `/api/censuses/:id/close` | Cierra definitivamente el periodo de recolección. | Jefatura DAE |
-| RF-010 | GET | `/api/censuses/:id/form` | Obtiene el formulario del censo abierto para el centro del director. | Director de Centro |
-| RF-010 | PUT | `/api/submissions/:id/responses` | Guarda (borrador) las respuestas del formulario. | Director de Centro |
-| RF-011 | POST | `/api/submissions/:id/submit` | Envía el formulario completo para validación. | Director de Centro |
-| RF-012 | GET | `/api/submissions?status=submitted` | Bandeja de formularios recibidos de los centros asignados al técnico. | Técnico DAE |
-| RF-012 | POST | `/api/submissions/:id/validations` | Ejecuta las reglas de validación y registra el resultado. | Técnico DAE |
-| RF-013 | PATCH | `/api/submissions/:id/accept` | Acepta el formulario validado. | Técnico DAE |
-| RF-014 | PATCH | `/api/submissions/:id/return` | Devuelve el formulario al centro con comentarios obligatorios. | Técnico DAE |
-| RF-015 | GET | `/api/reports?censusId=&region=` | Genera un reporte consolidado con filtros. | Jefatura DAE, Técnico DAE |
-| RF-016 | GET | `/api/reports/export?censusId=&format=pdf\|xlsx` | Descarga el reporte en PDF o Excel. | Jefatura DAE, Técnico DAE |
-| RF-017 | GET | `/api/notifications` | Lista las notificaciones del usuario autenticado. | Autenticado |
-| RF-017 | PATCH | `/api/notifications/:id/read` | Marca una notificación como leída. | Autenticado |
-| RF-017 | POST | `/api/notifications` | Envía un comunicado a uno o varios usuarios. | Jefatura DAE, Técnico DAE |
-| RF-018 | GET | `/api/audit-logs?userId=&action=&from=&to=` | Consulta el historial auditable con filtros. | Jefatura DAE |
-| RF-020 | GET | `/api/centers` | Lista los centros educativos (apoyo a la asignación). | Jefatura DAE |
-| RF-020 | POST | `/api/assignments` | Asigna un técnico a un centro educativo. | Jefatura DAE |
-| RF-020 | GET | `/api/assignments` | Lista las asignaciones activas. | Jefatura DAE |
-| RF-020 | DELETE | `/api/assignments/:id` | Finaliza una asignación (`active = false`). | Jefatura DAE |
+**Total:** 48 endpoints (47 de negocio más `/health`). Usan GET, POST, PUT, PATCH y DELETE.
 
 ---
 
 ## 9. TECNOLOGÍAS UTILIZADAS
 
-| Tecnología | Versión | Tipo | Propósito |
-|------------|---------|------|-----------|
-| Node.js | 18 LTS o superior | Entorno de ejecución | Ejecutar el backend en JavaScript del lado del servidor. |
-| Express | 4.22.3 | Framework web | Definir la API REST, rutas y cadena de middlewares. |
-| MongoDB Atlas | Servicio gestionado (driver `mongodb` 6.20.0) | Base de datos NoSQL en la nube | Persistencia de documentos con alta disponibilidad y respaldo. |
-| Mongoose | 8.24.7 | ODM | Esquemas, tipos, validaciones y consultas sobre MongoDB. |
-| jsonwebtoken | 9.0.3 | Biblioteca | Firmar y verificar los tokens JWT de sesión. |
-| bcryptjs | 2.4.3 | Biblioteca | Cifrar (hash) y comparar contraseñas. |
-| cors | 2.8.6 | Middleware | Permitir que el frontend consuma la API desde otro origen. |
-| dotenv | 16.6.1 | Biblioteca | Cargar variables de entorno desde `.env`. |
-| nodemon | 3.1.14 | Herramienta de desarrollo | Reiniciar el servidor automáticamente al guardar cambios (`npm run dev`). |
-| npm | Incluido con Node.js | Gestor de paquetes | Instalar dependencias y ejecutar scripts (`start`, `seed:demo`). |
-| HTML5 | Estándar W3C | Lenguaje de marcado | Estructura de las páginas (`index.html`, `dashboard.html`). |
-| CSS3 | Estándar W3C | Hojas de estilo | Diseño visual, variables de color MEP, diseño responsive. |
-| JavaScript | ECMAScript 2020 (vanilla, sin framework) | Lenguaje del cliente | Interactividad, `fetch()` a la API y manejo de sesión. |
-| Fetch API / localStorage | Nativas del navegador | APIs web | Comunicación asíncrona con el servidor y almacenamiento del token. |
-| Google Fonts (Libre Baskerville, Inter) | Servicio web | Tipografía | Tipografías alineadas a la identidad gráfica institucional. |
-| Git / GitHub | Git 2.x | Control de versiones | Historial de cambios y repositorio del proyecto (`main`, `avance-1`). |
-| Jira Software Cloud | Servicio web | Gestión de proyecto | Épicas, historias de usuario y sprints (Scrum). |
-| Visual Studio Code | Versión estable | Editor | Desarrollo del código. |
+| Tecnología | Versión | Propósito |
+|------------|---------|-----------|
+| Node.js | 18 LTS o superior | Entorno de ejecución del backend |
+| Express | 4.x | API REST, middlewares y archivos estáticos |
+| MongoDB Atlas | Servicio gestionado | Base de datos NoSQL en la nube |
+| Mongoose | 8.x | Esquemas, validaciones e índices |
+| jsonwebtoken | 9.x | Tokens JWT |
+| bcryptjs | 2.4.x | Hash de contraseñas |
+| cors / dotenv | 2.8 / 16.x | CORS y variables de entorno |
+| nodemon | 3.x | Recarga en desarrollo |
+| node:test + supertest | Node 18+ / 7.x | Pruebas de integración de la API |
+| Playwright | — | Pruebas de extremo a extremo en el navegador (verificación) |
+| Bootstrap | 5.3.3 | Componentes y grid responsivo |
+| Bootstrap Icons | 1.11.3 | Iconografía |
+| HTML5 / CSS3 / JavaScript (ES2020) | — | Interfaz sin framework |
+| Git / GitHub · Jira | — | Control de versiones y gestión del proyecto |
 
 ---
 
-## 10. ACTUALIZACIONES RELACIONADAS (BITÁCORA 3)
+## 10. DECISIONES DE DISEÑO VALIDADAS CON EL CLIENTE
 
-- **Matriz de trazabilidad** (`MATRIZ_TRAZABILIDAD_SICEN.md`, v2.0): se agregó la sección "Trazabilidad requisito → endpoint", se actualizaron los componentes reales de los requisitos implementados y el estado de cada requisito (implementado / diseñado), y se alineó el modelo de colecciones con la sección 6 de este documento.
-- **Seguridad:** el endpoint público `POST /api/auth/register` aceptaba el campo `roleName`, lo que permitía auto-registrarse con un rol administrativo. Se corrigió para asignar siempre el rol de menor privilegio (ver Bitácora 3, inconvenientes).
-- **README:** se actualizó la tabla de endpoints disponibles.
-- **Proyecto en Jira:** se registraron las actividades de esta fase (ver Bitácora 3 para el enlace y evidencia).
+| Decisión | Motivo | Validación |
+|----------|--------|------------|
+| Identidad gráfica del MEP 2026-2030 (azul marino y dorado, Libre Baskerville) | Coherencia institucional | Mostrada en la Exposición I (29/10/2026) |
+| Un formulario por centro y censo, con borrador | Los directores llenan los datos en varias sesiones | Flujo WF-02 aprobado en la Bitácora 2 |
+| La devolución exige comentario | El centro necesita saber qué corregir | Regla RN-08 |
+| Regla de coherencia de matrícula (hombres + mujeres = total) | Error más frecuente en los censos | Regla RN-06 |
+| Reporte en CSV con `;` y BOM | Excel en español lo abre directamente | RF-016 |
+| Modo oscuro y alto contraste | Requisito de accesibilidad WCAG AA | Sección 3.3 |
+| Un solo servidor para la API y el frontend | Instalación simple para la DAE (`npm start`) | README |
 
 ---
 
-**Documento actualizado:** 10 de noviembre de 2026
-**Estado:** Completo
+**Documento actualizado:** 02/12/2026 · **Versión:** 3.0 · **Estado:** Completo

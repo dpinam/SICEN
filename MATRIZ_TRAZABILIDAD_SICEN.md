@@ -1,375 +1,195 @@
 # MATRIZ DE TRAZABILIDAD
 ## SICEN - Sistema de Gestión de Censos Escolares
 
-**Autor:** Dylan Piña Moya  
-**Correo:** dpinam@ucenfotec.ac.cr  
-**Periodo:** 2026-C3  
-**Fecha:** Noviembre 2026  
-**Versión:** 2.0 (actualizada en Bitácora 3)
+**Autor:** Dylan Piña Moya
+**Correo:** dpinam@ucenfotec.ac.cr
+**Periodo:** 2026-C3
+**Fecha:** Diciembre 2026
+**Versión:** 3.0 (entrega final · Bitácora 4)
+
+---
+
+## CONTROL DE VERSIONES
+
+| Versión | Fecha | Cambios |
+|---------|-------|---------|
+| 1.0 | 16/09/2026 | RF → épicas → historias (Bitácora 1). |
+| 1.1 | 29/09/2026 | Se agregan los wireframes WF-01 a WF-09 (Bitácora 2). |
+| 2.0 | 10/11/2026 | Se agregan la trazabilidad RF → endpoint y el estado implementado/diseñado (Bitácora 3). |
+| 3.0 | 02/12/2026 | Los 20 RF están **implementados y probados**. Cambios: claves reales de Jira (`SIC-xx`), componentes reales (páginas, scripts, controladores y colecciones), endpoints finales y casos de prueba que verifican cada RF. Se documenta la diferencia de numeración `US-xxx` entre Jira y la matriz anterior. |
 
 ---
 
 ## 1. INTRODUCCIÓN
 
-La matriz de trazabilidad establece la relación entre los requisitos funcionales definidos en la ERS y los componentes de implementación, historias de usuario en Jira, épicas, tareas y elementos de prueba.
+La matriz relaciona cada requisito funcional de la [ERS v3.0](ERS_SICEN_COMPLETA.md) con:
+
+- la historia de usuario y la épica en Jira;
+- la pantalla y el script del frontend;
+- el controlador y la colección del backend;
+- los endpoints de la API;
+- el wireframe original;
+- los casos del [plan de pruebas](PLAN_DE_PRUEBAS_SICEN.md) que lo verifican.
+
+**Jira:** proyecto **SIC** · https://ucenfotec-tarea1.atlassian.net/jira/software/projects/SIC/boards/100
+
+> **Nota sobre la numeración de historias.** Las historias se crearon en Jira con títulos `US-xxx` que no siempre coinciden con el número del RF. Por ejemplo, en Jira "US-018" es *Crear nuevo usuario* (RF-019) y "US-019" es *Asignar técnico* (RF-020). Desde esta versión la matriz identifica cada historia por su **clave de Jira** (`SIC-xx`), que es única.
 
 ---
 
-## 2. MATRIZ DE TRAZABILIDAD - REQUISITOS FUNCIONALES
+## 2. MATRIZ PRINCIPAL
 
-| ID Req. | Requisito Funcional | Descripción Breve | Usuario | Epic Jira | Historia Usuario | Task de Dev | Task de Testing | Componente Frontend | Componente Backend | Base de Datos | Wireframe / Prototipo | Estado |
-|---------|-------------------|------------------|---------|-----------|-----------------|-------------|-----------------|--------------------|--------------------|----------------|------------------------|--------|
-| RF-001 | Autenticación de Usuarios | Sistema de login con credenciales | Todos | SEC-001 | US-001 | TASK-001 | TEST-001 | index.html / js/auth.js, js/session.js | authController.js, authMiddleware.js | users | WF-01 Login | Implementado (Avance 1) |
-| RF-002 | Gestión de Roles y Permisos | RBAC para control de acceso | Administrador | SEC-001 | US-002 | TASK-002 | TEST-002 | dashboard.html / js/dashboard.js | roleMiddleware.js, roleController.js | roles | WF-06 Gestión de Usuarios | Implementado (Avance 1) |
-| RF-003 | Crear Formulario Censal | Formulario dinámico configurable | Administrador | FORM-001 | US-003 | TASK-003 | TEST-003 | formulario-builder.html / form-builder.js | form.controller.js | forms, fields | WF-03 Constructor de Formularios | Diseñado (Sprint 2-4) |
-| RF-004 | Editar Formulario Censal | Modificación de campos y estructura | Administrador | FORM-001 | US-004 | TASK-004 | TEST-004 | formulario-builder.html / form-builder.js | form.controller.js | forms | WF-03 Constructor de Formularios | Diseñado (Sprint 2-4) |
-| RF-005 | Eliminar Formulario Censal | Borrado lógico de formularios | Administrador | FORM-001 | US-005 | TASK-005 | TEST-005 | formularios.html / form-list.js | form.controller.js | forms | WF-03 Constructor de Formularios | Diseñado (Sprint 2-4) |
-| RF-006 | Configurar Censo | Definir períodos y parámetros | Administrador | CONFIG-001 | US-006 | TASK-006 | TEST-006 | censo-config.html / census.js | census.controller.js | censuses | WF-04 Configuración de Censo | Diseñado (Sprint 2-4) |
-| RF-007 | Abrir Censo | Habilitar censo para participantes | Administrador | CONFIG-001 | US-007 | TASK-007 | TEST-007 | censo-config.html / census.js | census.controller.js | censuses | WF-04 Configuración de Censo | Diseñado (Sprint 2-4) |
-| RF-008 | Pausar Censo | Suspender temporalmente censo | Administrador | CONFIG-001 | US-008 | TASK-008 | TEST-008 | censo-config.html / census.js | census.controller.js | censuses | WF-04 Configuración de Censo | Diseñado (Sprint 2-4) |
-| RF-009 | Cerrar Censo | Finalizar período de recolección | Administrador | CONFIG-001 | US-009 | TASK-009 | TEST-009 | censo-config.html / census.js | census.controller.js | censuses | WF-04 Configuración de Censo | Diseñado (Sprint 2-4) |
-| RF-010 | Llenar Formulario Censal | Completar datos en formulario | Director Centro | SUBMIT-001 | US-010 | TASK-010 | TEST-010 | formulario-censal.html / form-submit.js | form.controller.js | responses | WF-02 Formulario Censal | Diseñado (Sprint 2-4) |
-| RF-011 | Enviar Formulario | Remitir respuestas completas | Director Centro | SUBMIT-001 | US-011 | TASK-011 | TEST-011 | formulario-censal.html / form-submit.js | submission.controller.js | submissions | WF-02 Formulario Censal | Diseñado (Sprint 2-4) |
-| RF-012 | Validar Datos Censal | Verificación de integridad datos | Técnico DAE | VALIDATE-001 | US-012 | TASK-012 | TEST-012 | validacion.html / validation.js | validation.service.js | validations | WF-05 Panel de Validación | Diseñado (Sprint 2-4) |
-| RF-013 | Aceptar Formulario | Confirmar validación completada | Técnico DAE | VALIDATE-001 | US-013 | TASK-013 | TEST-013 | validacion.html / validation.js | submission.controller.js | submissions | WF-05 Panel de Validación | Diseñado (Sprint 2-4) |
-| RF-014 | Devolver Formulario | Rechazar con comentarios | Técnico DAE | VALIDATE-001 | US-014 | TASK-014 | TEST-014 | validacion.html / validation.js | submission.controller.js | submissions | WF-05 Panel de Validación | Diseñado (Sprint 2-4) |
-| RF-015 | Generar Reportes | Reportes consolidados y filtrados | Administrador | REPORT-001 | US-015 | TASK-015 | TEST-015 | reportes.html / reports.js | report.service.js | submissions, responses | WF-07 Reportes | Diseñado (Sprint 2-4) |
-| RF-016 | Descargar Reportes | Exportar a PDF/Excel | Administrador | REPORT-001 | US-016 | TASK-016 | TEST-016 | reportes.html / reports.js | export.service.js | submissions | WF-07 Reportes | Diseñado (Sprint 2-4) |
-| RF-017 | Sistema de Notificaciones | Alertas y comunicados | Todos | NOTIF-001 | US-017 | TASK-017 | TEST-017 | notificaciones.html / notifications.js | notification.service.js | notifications | WF-08 Notificaciones | Diseñado (Sprint 2-4) |
-| RF-018 | Historial Auditable | Registro de todas las operaciones | Administrador | AUDIT-001 | US-018 | TASK-018 | TEST-018 | auditoria.html / audit.js | audit.service.js | audit_logs | WF-09 Historial de Auditoría | Diseñado (Sprint 2-4) |
-| RF-019 | Gestión de Usuarios | ABM de cuentas de sistema | Administrador | USER-001 | US-019 | TASK-019 | TEST-019 | dashboard.html / js/dashboard.js | userController.js | users | WF-06 Gestión de Usuarios | Implementado (Avance 1) |
-| RF-020 | Asignación de Técnicos | Distribuir técnicos a centros | Administrador | USER-001 | US-020 | TASK-020 | TEST-020 | usuarios.html / assignments.js | assignment.controller.js | assignments | WF-06 Gestión de Usuarios | Diseñado (Sprint 2-4) |
-
-**Nota de wireframes:** el detalle visual de cada wireframe (WF-01 a WF-09) se documenta en `ESPECIFICACION_DISENO_SICEN.md`, sección "Interfaz de Usuario (UI/UX)".
-
-**Nota de estado (v2.0):** "Implementado" indica que el requisito tiene código funcional en la rama `avance-1`; "Diseñado" indica que su modelo de datos y endpoints están definidos en `ESPECIFICACION_DISENO_SICEN.md` (secciones 6 y 8) y se implementarán en los sprints siguientes.
+| RF | Requisito | Épica | Historia (Jira) | Pantalla / script | Backend (controlador) | Colecciones | Wireframe | Pruebas | Estado |
+|----|-----------|-------|-----------------|-------------------|-----------------------|-------------|-----------|---------|--------|
+| RF-001 | Autenticación | SIC-1 SEC-001 | SIC-10 | `index.html` / `js/pages/login.js`, `js/session.js`, `js/api.js` | `authController`, `authMiddleware` | users, roles, auditlogs | WF-01 | PI-02 a PI-05, PI-10, PI-48, E2E-01 | Implementado y probado |
+| RF-002 | Roles y permisos (RBAC) | SIC-1 SEC-001 | SIC-27 | `dashboard.html` / `js/pages/dashboard.js`, `js/layout.js` | `permissionMiddleware`, `roleController` | roles | WF-06 | PI-06, PI-09, PI-13, PI-20, PI-39, E2E-05 | Implementado y probado |
+| RF-003 | Crear formulario | SIC-2 FORM-001 | SIC-11 | `formularios.html` / `js/pages/formularios.js` | `formController` | forms | WF-03 | PI-18, PI-19, PI-20 | Implementado y probado |
+| RF-004 | Editar formulario | SIC-2 FORM-001 | SIC-12 | `formularios.html` | `formController.updateForm` | forms, censuses | WF-03 | PI-19, PI-25 | Implementado y probado |
+| RF-005 | Eliminar formulario | SIC-2 FORM-001 | SIC-13 | `formularios.html` | `formController.deleteForm` | forms | WF-03 | PI-27 | Implementado y probado |
+| RF-006 | Configurar censo | SIC-3 CENSO-001 | SIC-14 | `censos.html` / `js/pages/censos.js` | `censusController` | censuses | WF-04 | PI-21, PI-22, PI-25, PI-28 | Implementado y probado |
+| RF-007 | Abrir censo | SIC-3 CENSO-001 | SIC-15 | `censos.html` | `censusController.openCensus` | censuses, notifications | WF-04 | PI-23, PI-24 | Implementado y probado |
+| RF-008 | Pausar censo | SIC-3 CENSO-001 | SIC-16 | `censos.html` | `censusController.pauseCensus` | censuses | WF-04 | PI-23 | Implementado y probado |
+| RF-009 | Cerrar censo | SIC-3 CENSO-001 | SIC-17 | `censos.html` | `censusController.closeCensus` | censuses | WF-04 | PI-26 | Implementado y probado |
+| RF-010 | Llenar formulario | SIC-4 DATA-001 | SIC-18 | `mi-censo.html` / `js/pages/mi-censo.js` | `submissionController.getMySubmission`, `saveResponses` | submissions | WF-02 | PI-28, PI-29, PI-31, E2E-02 | Implementado y probado |
+| RF-011 | Enviar formulario | SIC-4 DATA-001 | SIC-19 | `mi-censo.html` | `submissionController.submitSubmission` | submissions, notifications | WF-02 | PI-30, PI-32, PI-37, E2E-02 | Implementado y probado |
+| RF-012 | Validar datos | SIC-4 DATA-001 | SIC-20 | `validacion.html` / `js/pages/validacion.js` | `submissionController.listSubmissions`, `getChecks`, `services/submissionRules` | submissions, assignments | WF-05 | PI-33, PI-34, E2E-03 | Implementado y probado |
+| RF-013 | Aceptar formulario | SIC-4 DATA-001 | SIC-21 | `validacion.html` | `submissionController.acceptSubmission` | submissions, validations | WF-05 | PI-35, PI-38, E2E-03 | Implementado y probado |
+| RF-014 | Devolver formulario (y corregir) | SIC-4 DATA-001 | SIC-21 | `validacion.html`, `mi-censo.html` | `submissionController.returnSubmission` | submissions, validations | WF-05 | PI-36, PI-37 | Implementado y probado |
+| RF-015 | Generar reportes (por región) | SIC-5 REPORT-001 | SIC-22, SIC-24 | `reportes.html` / `js/pages/reportes.js` | `reportController.getReport` | censuses, centers, submissions | WF-07 | PI-40, E2E-04 | Implementado y probado |
+| RF-016 | Descargar reportes | SIC-5 REPORT-001 | SIC-23 | `reportes.html` | `reportController.exportReport` | submissions | WF-07 | PI-41, E2E-04 | Implementado y probado |
+| RF-017 | Notificaciones | SIC-6 NOTIF-001 | SIC-25 | `notificaciones.html` / `js/pages/notificaciones.js`, campana en `js/layout.js` | `notificationController`, `utils/notify` | notifications | WF-08 | PI-24, PI-37, PI-42 | Implementado y probado (internas; el correo queda fuera de alcance) |
+| RF-018 | Historial auditable | SIC-7 AUDIT-001 | SIC-26 | `auditoria.html` / `js/pages/auditoria.js` | `auditController`, `utils/audit` | auditlogs | WF-09 | PI-43 | Implementado y probado |
+| RF-019 | Gestión de usuarios | SIC-8 USERS-001 | SIC-28 | `usuarios.html` / `js/pages/usuarios.js` | `userController` | users | WF-06 | PI-07 a PI-12, E2E-01 | Implementado y probado |
+| RF-020 | Centros y asignación de técnicos | SIC-8 USERS-001 | SIC-29 | `centros.html` / `js/pages/centros.js` | `centerController`, `assignmentController` | centers, assignments | WF-06 | PI-14 a PI-17, PI-27 | Implementado y probado |
 
 ---
 
-## 2.1 TRAZABILIDAD REQUISITO → ENDPOINT (API REST)
+## 3. TRAZABILIDAD REQUISITO → ENDPOINT
 
-Relación de cada requisito funcional con su(s) endpoint(s). El detalle de cada endpoint (descripción y acceso por rol) está en `ESPECIFICACION_DISENO_SICEN.md`, sección 8.
-
-| ID Req. | Requisito Funcional | Método | Endpoint | Controlador | Colección | Historia | Estado |
-|---------|---------------------|--------|----------|-------------|-----------|----------|--------|
-| RF-001 | Autenticación de Usuarios | POST | `/api/auth/login` | authController.login | users, roles | US-001 | Implementado |
-| RF-001 | Autenticación de Usuarios | POST | `/api/auth/register` | authController.register | users, roles | US-001 | Implementado |
-| RF-001 | Autenticación de Usuarios | GET | `/api/users/me` | userController.getProfile | users, roles | US-001 | Implementado |
-| RF-002 | Gestión de Roles y Permisos | GET | `/api/roles` | roleController.listRoles | roles | US-002 | Implementado |
-| RF-002 | Gestión de Roles y Permisos | POST | `/api/users` (asignación de rol al crear) | userController.createUser | users, roles | US-002 | Implementado |
-| RF-002 | Gestión de Roles y Permisos | PATCH | `/api/users/:id/role` | userController.updateUserRole | users, roles | US-002 | Diseñado |
-| RF-003 | Crear Formulario Censal | POST | `/api/forms` | formController.createForm | forms | US-003 | Diseñado |
-| RF-003 | Crear Formulario Censal | GET | `/api/forms`, `/api/forms/:id` | formController.listForms / getForm | forms | US-003 | Diseñado |
-| RF-004 | Editar Formulario Censal | PUT | `/api/forms/:id` | formController.updateForm | forms | US-004 | Diseñado |
-| RF-005 | Eliminar Formulario Censal | DELETE | `/api/forms/:id` | formController.deleteForm | forms | US-005 | Diseñado |
-| RF-006 | Configurar Censo | POST / PUT / GET | `/api/censuses`, `/api/censuses/:id` | censusController.createCensus / updateCensus / listCensuses | censuses | US-006 | Diseñado |
-| RF-007 | Abrir Censo | PATCH | `/api/censuses/:id/open` | censusController.openCensus | censuses | US-007 | Diseñado |
-| RF-008 | Pausar Censo | PATCH | `/api/censuses/:id/pause` | censusController.pauseCensus | censuses | US-008 | Diseñado |
-| RF-009 | Cerrar Censo | PATCH | `/api/censuses/:id/close` | censusController.closeCensus | censuses | US-009 | Diseñado |
-| RF-010 | Llenar Formulario Censal | GET | `/api/censuses/:id/form` | censusController.getCensusForm | censuses, forms | US-010 | Diseñado |
-| RF-010 | Llenar Formulario Censal | PUT | `/api/submissions/:id/responses` | submissionController.saveResponses | submissions, responses | US-010 | Diseñado |
-| RF-011 | Enviar Formulario | POST | `/api/submissions/:id/submit` | submissionController.submitForm | submissions | US-011 | Diseñado |
-| RF-012 | Validar Datos Censales | GET | `/api/submissions?status=submitted` | submissionController.listSubmissions | submissions, assignments | US-012 | Diseñado |
-| RF-012 | Validar Datos Censales | POST | `/api/submissions/:id/validations` | validationController.validateSubmission | validations, responses | US-012 | Diseñado |
-| RF-013 | Aceptar Formulario | PATCH | `/api/submissions/:id/accept` | submissionController.acceptForm | submissions, validations | US-013 | Diseñado |
-| RF-014 | Devolver Formulario | PATCH | `/api/submissions/:id/return` | submissionController.returnForm | submissions, validations | US-014 | Diseñado |
-| RF-015 | Generar Reportes | GET | `/api/reports` | reportController.generateReport | submissions, responses, centers | US-015 | Diseñado |
-| RF-016 | Descargar Reportes | GET | `/api/reports/export` | reportController.exportReport | submissions, responses | US-016 | Diseñado |
-| RF-017 | Sistema de Notificaciones | GET / PATCH / POST | `/api/notifications`, `/api/notifications/:id/read` | notificationController.list / markAsRead / send | notifications | US-017 | Diseñado |
-| RF-018 | Historial Auditable | GET | `/api/audit-logs` | auditController.listAuditLogs | auditLogs | US-018 | Diseñado |
-| RF-019 | Gestión de Usuarios | GET | `/api/users` | userController.listUsers | users, roles | US-019 | Implementado |
-| RF-019 | Gestión de Usuarios | POST | `/api/users` | userController.createUser | users, roles | US-019 | Implementado |
-| RF-019 | Gestión de Usuarios | PATCH | `/api/users/:id/status` | userController.updateUserStatus | users | US-019 | Implementado |
-| RF-019 | Gestión de Usuarios | PUT | `/api/users/:id` | userController.updateUser | users | US-019 | Diseñado |
-| RF-020 | Asignación de Técnicos | GET | `/api/centers` | centerController.listCenters | centers | US-020 | Diseñado |
-| RF-020 | Asignación de Técnicos | POST / GET / DELETE | `/api/assignments`, `/api/assignments/:id` | assignmentController.assign / list / unassign | assignments, users, centers | US-020 | Diseñado |
-
-**Cobertura:** los 20 requisitos funcionales tienen al menos un endpoint asociado (100%). Endpoints implementados: 7 (más `GET /api/health` de soporte); endpoints diseñados: 30.
-
----
-
-## 3. MAPEO REQUISITOS - COMPONENTES
-
-### 3.1 Requisitos por Componente Frontend
-
-#### Módulo de Autenticación (auth/)
-- **Páginas/Scripts:** login.html, recuperar-clave.html, auth.js, session.js
-- **Requisitos:** RF-001, RF-002
-- **Dependencias:** fetch API (HTTP client), localStorage/sessionStorage (manejo de token JWT)
-
-#### Módulo de Administración (admin/)
-- **Páginas/Scripts:** formulario-builder.html, censo-config.html, usuarios.html, form-builder.js, census.js, users.js
-- **Requisitos:** RF-003, RF-004, RF-005, RF-006, RF-007, RF-008, RF-009, RF-019, RF-020
-- **Dependencias:** fetch API, validación nativa de formularios HTML5
-
-#### Módulo de Directores (director/)
-- **Páginas/Scripts:** formulario-censal.html, estado-censo.html, notificaciones.html, form-submit.js, notifications.js
-- **Requisitos:** RF-010, RF-011, RF-017
-- **Dependencias:** fetch API, polling/EventSource para notificaciones
-
-#### Módulo de Validación (validation/)
-- **Páginas/Scripts:** validacion.html, validation.js
-- **Requisitos:** RF-012, RF-013, RF-014
-- **Dependencias:** fetch API, validación nativa de formularios HTML5
-
-#### Módulo de Reportes (reports/)
-- **Páginas/Scripts:** reportes.html, reports.js
-- **Requisitos:** RF-015, RF-016
-- **Dependencias:** Chart.js, jsPDF, SheetJS (xlsx) para exportación
-
-#### Módulo de Auditoría (audit/)
-- **Páginas/Scripts:** auditoria.html, audit.js
-- **Requisitos:** RF-018
-- **Dependencias:** fetch API, formateo nativo de fechas (Intl.DateTimeFormat)
-
-### 3.2 Requisitos por Componente Backend
-
-#### Controlador de Autenticación (auth.controller.js)
-- **Métodos:** login(), logout(), refreshToken(), validateToken()
-- **Requisitos:** RF-001, RF-002
-- **Middlewares:** authMiddleware, validateSchema
-- **Seguridad:** JWT, bcrypt, rate limiting
-
-#### Controlador de Formularios (form.controller.js)
-- **Métodos:** createForm(), updateForm(), deleteForm(), getForm(), listForms()
-- **Requisitos:** RF-003, RF-004, RF-005
-- **Validaciones:** Schema validation, Field type validation
-
-#### Controlador de Censos (census.controller.js)
-- **Métodos:** createCensus(), configureCensus(), openCensus(), pauseCensus(), closeCensus()
-- **Requisitos:** RF-006, RF-007, RF-008, RF-009
-- **Estados:** CONFIGURED, OPEN, PAUSED, CLOSED
-
-#### Controlador de Envíos (submission.controller.js)
-- **Métodos:** submitForm(), acceptForm(), returnForm(), getSubmissionStatus()
-- **Requisitos:** RF-010, RF-011, RF-013, RF-014
-- **Validaciones:** Completeness check, Data integrity
-
-#### Servicio de Validación (validation.service.js)
-- **Métodos:** validateData(), performBusinessRules(), generateValidationReport()
-- **Requisitos:** RF-012
-- **Reglas:** Campos obligatorios, Rangos, Formatos
-
-#### Servicio de Reportes (report.service.js)
-- **Métodos:** generateReport(), aggregateData(), filterResults()
-- **Requisitos:** RF-015, RF-016
-- **Exportación:** PDF, Excel, CSV
-
-#### Servicio de Notificaciones (notification.service.js)
-- **Métodos:** sendNotification(), broadcastAlert(), scheduleNotification()
-- **Requisitos:** RF-017
-- **Canales:** Email, In-app, SMS (opcional)
-
-#### Servicio de Auditoría (audit.service.js)
-- **Métodos:** logAction(), getAuditTrail(), generateAuditReport()
-- **Requisitos:** RF-018
-- **Datos:** User, Action, Resource, Timestamp, IP Address
-
-#### Controlador de Usuarios (user.controller.js)
-- **Métodos:** createUser(), updateUser(), deleteUser(), listUsers()
-- **Requisitos:** RF-019
-- **Roles:** Admin, Técnico, Director, Supervisor
-
-#### Controlador de Asignaciones (assignment.controller.js)
-- **Métodos:** assignTechnician(), unassignTechnician(), listAssignments()
-- **Requisitos:** RF-020
-- **Validaciones:** Technician availability, Center assignment
-
-### 3.3 Requisitos por Colección de Base de Datos (MongoDB Atlas)
-
-| Colección | Campos Principales | Requisitos | Índices / únicos | Referencias (ObjectId) | Estado |
-|---------|-------------------|-----------|---------|-------------|--------|
-| users | _id, username, email, passwordHash, roleId, status, createdAt, updatedAt | RF-001, RF-019 | email (único), username (único) | roleId → roles | Implementada |
-| roles | _id, name, description, permissions[], createdAt | RF-002 | name (único) | - | Implementada |
-| centers | _id, code, name, region, circuit, directorId, status | RF-010, RF-011, RF-020 | code (único), directorId (único) | directorId → users | Diseñada |
-| forms | _id, title, description, structure[], status, isDeleted, createdBy, createdAt | RF-003, RF-004, RF-005 | status, createdBy | createdBy → users | Diseñada |
-| censuses | _id, name, year, formId, startDate, endDate, status, createdBy | RF-006, RF-007, RF-008, RF-009 | status, startDate | formId → forms, createdBy → users | Diseñada |
-| submissions | _id, censusId, centerId, status, submittedBy, submittedAt, validatedAt | RF-010, RF-011, RF-013, RF-014 | (censusId, centerId) único | censusId → censuses, centerId → centers | Diseñada |
-| responses | _id, submissionId, fieldId, value | RF-010, RF-012 | (submissionId, fieldId) único | submissionId → submissions | Diseñada |
-| validations | _id, submissionId, technicianId, result, comment, checks[], createdAt | RF-012, RF-013, RF-014 | submissionId | submissionId → submissions, technicianId → users | Diseñada |
-| notifications | _id, userId, title, message, type, read, createdAt | RF-017 | userId, createdAt | userId → users | Diseñada |
-| auditLogs | _id, userId, action, resourceType, resourceId, changes, ip, timestamp | RF-018 | userId, timestamp | userId → users | Diseñada |
-| assignments | _id, technicianId, centerId, assignedAt, active | RF-020 | (centerId, active=true) único | technicianId → users, centerId → centers | Diseñada |
-
-**Nota de modelado:** al ser MongoDB una base de datos orientada a documentos, las relaciones se modelan por referencia (`ObjectId`) y no por llaves foráneas relacionales; la validación de esquema se implementa a nivel de aplicación con Mongoose. El diccionario de datos completo (tipo, obligatoriedad, unicidad y reglas de validación por campo) y la cardinalidad de cada relación están en `ESPECIFICACION_DISENO_SICEN.md`, sección 6.
+| RF | Método | Endpoint | Controlador | Permiso | Código de éxito / error |
+|----|--------|----------|-------------|---------|-------------------------|
+| RF-001 | POST | `/api/auth/login` | `authController.login` | Público | 200 / 400, 401 |
+| RF-001 | POST | `/api/auth/register` | `authController.register` | Público | 201 / 400, 409 |
+| RF-001 | GET | `/api/users/me` | `userController.getProfile` | Autenticado | 200 / 401 |
+| RF-002 | GET | `/api/roles` | `roleController.listRoles` | `users:manage` / `notifications:send` | 200 / 403 |
+| RF-019 | GET | `/api/users` | `userController.listUsers` | `users:manage` | 200 / 403 |
+| RF-019, RF-002 | POST | `/api/users` | `userController.createUser` | `users:manage` | 201 / 400, 409 |
+| RF-019 | GET | `/api/users/:id` | `userController.getUser` | `users:manage` | 200 / 400, 404 |
+| RF-019, RF-002 | PUT | `/api/users/:id` | `userController.updateUser` | `users:manage` | 200 / 400, 404, 409 |
+| RF-019 | PATCH | `/api/users/:id/status` | `userController.updateUserStatus` | `users:manage` | 200 / 400 |
+| RF-019 | DELETE | `/api/users/:id` | `userController.deleteUser` | `users:manage` | 200 / 400, 404 |
+| RF-020 | GET | `/api/centers` | `centerController.listCenters` | `centers:manage` / `reports:view` | 200 |
+| RF-020 | POST | `/api/centers` | `centerController.createCenter` | `centers:manage` | 201 / 400, 409 |
+| RF-020 | GET | `/api/centers/:id` | `centerController.getCenter` | `centers:manage` | 200 / 404 |
+| RF-020 | PUT | `/api/centers/:id` | `centerController.updateCenter` | `centers:manage` | 200 / 400, 409 |
+| RF-020 | DELETE | `/api/centers/:id` | `centerController.deleteCenter` | `centers:manage` | 200 / 409 |
+| RF-020 | GET | `/api/assignments` | `assignmentController.listAssignments` | `assignments:manage` | 200 |
+| RF-020 | POST | `/api/assignments` | `assignmentController.createAssignment` | `assignments:manage` | 201 / 400 |
+| RF-020 | DELETE | `/api/assignments/:id` | `assignmentController.removeAssignment` | `assignments:manage` | 200 / 404 |
+| RF-003 | GET | `/api/forms`, `/api/forms/:id` | `formController.listForms` / `getForm` | `forms:manage` | 200 / 404 |
+| RF-003 | POST | `/api/forms` | `formController.createForm` | `forms:manage` | 201 / 400, 403 |
+| RF-004 | PUT | `/api/forms/:id` | `formController.updateForm` | `forms:manage` | 200 / 400, 409 |
+| RF-005 | DELETE | `/api/forms/:id` | `formController.deleteForm` | `forms:manage` | 200 / 409 |
+| RF-006 | GET | `/api/censuses`, `/api/censuses/:id` | `censusController.listCensuses` / `getCensus` | Autenticado | 200 |
+| RF-006 | POST | `/api/censuses` | `censusController.createCensus` | `census:manage` | 201 / 400 |
+| RF-006 | PUT | `/api/censuses/:id` | `censusController.updateCensus` | `census:manage` | 200 / 409 |
+| RF-006 | DELETE | `/api/censuses/:id` | `censusController.deleteCensus` | `census:manage` | 200 / 409 |
+| RF-007 | PATCH | `/api/censuses/:id/open` | `censusController.openCensus` | `census:manage` | 200 / 409 |
+| RF-008 | PATCH | `/api/censuses/:id/pause` | `censusController.pauseCensus` | `census:manage` | 200 / 409 |
+| RF-009 | PATCH | `/api/censuses/:id/close` | `censusController.closeCensus` | `census:manage` | 200 / 409 |
+| RF-010 | GET | `/api/submissions/my/:censusId` | `submissionController.getMySubmission` | `forms:fill` | 200 / 403, 409 |
+| RF-010 | PUT | `/api/submissions/:id/responses` | `submissionController.saveResponses` | `forms:fill` | 200 / 400, 403, 409 |
+| RF-011 | POST | `/api/submissions/:id/submit` | `submissionController.submitSubmission` | `forms:submit` | 200 / 400, 409 |
+| RF-012 | GET | `/api/submissions` | `submissionController.listSubmissions` | `submissions:validate` / `submissions:view` | 200 |
+| RF-012 | GET | `/api/submissions/:id` | `submissionController.getSubmission` | Acceso al centro | 200 / 403, 404 |
+| RF-012 | GET | `/api/submissions/:id/checks` | `submissionController.getChecks` | `submissions:validate` | 200 |
+| RF-013 | PATCH | `/api/submissions/:id/accept` | `submissionController.acceptSubmission` | `submissions:validate` | 200 / 409 |
+| RF-014 | PATCH | `/api/submissions/:id/return` | `submissionController.returnSubmission` | `submissions:validate` | 200 / 400, 409 |
+| RF-015 | GET | `/api/reports` | `reportController.getReport` | `reports:view` | 200 / 400, 404 |
+| RF-016 | GET | `/api/reports/export` | `reportController.exportReport` | `reports:view` | 200 (text/csv) |
+| RF-017 | GET | `/api/notifications` | `notificationController.listMine` | Autenticado | 200 |
+| RF-017 | POST | `/api/notifications` | `notificationController.sendNotification` | `notifications:send` | 201 / 400, 403 |
+| RF-017 | PATCH | `/api/notifications/read-all`, `/:id/read` | `markAllRead` / `markRead` | Autenticado | 200 / 404 |
+| RF-017 | DELETE | `/api/notifications/:id` | `notificationController.removeMine` | Autenticado | 200 / 404 |
+| RF-018 | GET | `/api/audit-logs` | `auditController.listAuditLogs` | `audit:view` | 200 / 403 |
 
 ---
 
-## 4. HISTORIAS DE USUARIO - ESTRUCTURA JIRA
+## 4. REQUISITOS POR COMPONENTE
 
-### Plantilla Estándar
+### 4.1 Frontend
 
-```
-Epic: [NOMBRE-EPIC]
+| Página | Script | RF |
+|--------|--------|----|
+| `index.html` | `js/pages/login.js` | RF-001 |
+| `dashboard.html` | `js/pages/dashboard.js` | RF-002, RF-006 (censos abiertos), RF-017 (recientes) |
+| `usuarios.html` | `js/pages/usuarios.js` | RF-002, RF-019 |
+| `centros.html` | `js/pages/centros.js` | RF-020 |
+| `formularios.html` | `js/pages/formularios.js` | RF-003, RF-004, RF-005 |
+| `censos.html` | `js/pages/censos.js` | RF-006, RF-007, RF-008, RF-009 |
+| `mi-censo.html` | `js/pages/mi-censo.js` | RF-010, RF-011, RF-014 (corrección) |
+| `validacion.html` | `js/pages/validacion.js` | RF-012, RF-013, RF-014 |
+| `reportes.html` | `js/pages/reportes.js` | RF-015, RF-016 |
+| `notificaciones.html` | `js/pages/notificaciones.js` | RF-017 |
+| `auditoria.html` | `js/pages/auditoria.js` | RF-018 |
+| Todas | `js/session.js`, `js/api.js`, `js/ui.js`, `js/layout.js`, `js/theme.js` | RF-001, RF-002, accesibilidad |
 
-Historia: US-XXX
-Título: Como [rol], quiero [acción] para [beneficio]
-Descripción: [Descripción narrativa]
+### 4.2 Backend
 
-Criterios de Aceptación:
-- Criterio 1: [Condición] dado [contexto] cuando [acción] entonces [resultado]
-- Criterio 2: [Condición] dado [contexto] cuando [acción] entonces [resultado]
-- Criterio 3: [Condición] dado [contexto] cuando [acción] entonces [resultado]
+| Componente | RF |
+|------------|----|
+| `authController`, `middlewares/authMiddleware` | RF-001 |
+| `permissionMiddleware`, `roleController`, `seed/roleDefinitions` | RF-002 |
+| `userController` | RF-019 (y RF-001 `/me`) |
+| `centerController`, `assignmentController` | RF-020 |
+| `formController` | RF-003, RF-004, RF-005 |
+| `censusController` | RF-006 a RF-009 |
+| `submissionController`, `services/submissionRules` | RF-010 a RF-014 |
+| `reportController` | RF-015, RF-016 |
+| `notificationController`, `utils/notify` | RF-017 |
+| `auditController`, `utils/audit` | RF-018 |
+| `errorHandler`, `validateObjectId`, `asyncHandler`, `HttpError` | Todos (manejo de errores) |
 
-Story Points: [1-13 Fibonacci]
-Prioridad: [Alta/Media/Baja]
-Sprint: [Sprint assignment]
-```
+### 4.3 Colecciones (MongoDB Atlas)
 
-### Épicas Definidas
-
-| ID Epic | Nombre | Descripción | Requisitos Relacionados | Prioridad |
-|---------|--------|-------------|------------------------|-----------|
-| SEC-001 | Autenticación y Seguridad | Sistema de autenticación y control de acceso | RF-001, RF-002 | Alta |
-| FORM-001 | Gestión de Formularios | Crear, editar y eliminar formularios | RF-003, RF-004, RF-005 | Alta |
-| CONFIG-001 | Configuración de Censos | Configurar, abrir, pausar y cerrar censos | RF-006, RF-007, RF-008, RF-009 | Alta |
-| SUBMIT-001 | Envío de Datos | Llenar y enviar formularios | RF-010, RF-011 | Alta |
-| VALIDATE-001 | Validación de Datos | Validar, aceptar y devolver formularios | RF-012, RF-013, RF-014 | Alta |
-| REPORT-001 | Generación de Reportes | Crear y descargar reportes | RF-015, RF-016 | Media |
-| NOTIF-001 | Sistema de Notificaciones | Alertas y comunicados | RF-017 | Media |
-| AUDIT-001 | Auditoría | Registro de operaciones | RF-018 | Media |
-| USER-001 | Gestión de Usuarios | Usuarios y asignaciones | RF-019, RF-020 | Alta |
-
----
-
-## 5. EJEMPLO DE HISTORIAS DE USUARIO
-
-### US-001: Autenticación de Usuario
-
-**Epic:** SEC-001  
-**Título:** Como usuario, quiero autenticarme en el sistema para acceder a mis funcionalidades  
-**Story Points:** 8
-
-**Criterios de Aceptación:**
-1. Dado que soy un usuario no autenticado, cuando ingreso credenciales válidas, entonces debo acceder al dashboard
-2. Dado que soy un usuario no autenticado, cuando ingreso credenciales inválidas, entonces debo recibir mensaje de error
-3. Dado que soy un usuario autenticado, cuando cierro sesión, entonces debo ser redirigido a login
-
-**Tasks de Desarrollo:**
-- TASK-001-1: Crear modelo de usuarios en BD
-- TASK-001-2: Implementar endpoint de login
-- TASK-001-3: Implementar JWT tokens
-- TASK-001-4: Crear componente LoginForm
-- TASK-001-5: Integrar Redux para auth state
-
-**Tasks de Testing:**
-- TEST-001-1: Pruebas unitarias de hash password
-- TEST-001-2: Pruebas de integración de login
-- TEST-001-3: Pruebas E2E de autenticación
+| Colección | RF |
+|-----------|----|
+| `roles` | RF-002 |
+| `users` | RF-001, RF-019 |
+| `centers` | RF-020, RF-010, RF-015 |
+| `assignments` | RF-020, RF-012 |
+| `forms` | RF-003 a RF-005 |
+| `censuses` | RF-006 a RF-009 |
+| `submissions` (respuestas embebidas) | RF-010 a RF-016 |
+| `validations` | RF-012 a RF-014 |
+| `notifications` | RF-017 |
+| `auditlogs` | RF-018 |
 
 ---
 
-### US-003: Crear Formulario Censal
+## 5. SPRINTS EN JIRA
 
-**Epic:** FORM-001  
-**Título:** Como administrador, quiero crear formularios censales configurables para recopilar datos específicos  
-**Story Points:** 13
-
-**Criterios de Aceptación:**
-1. Dado que soy administrador, cuando accedo a crear formulario, entonces puedo agregar campos dinámicamente
-2. Dado que estoy creando un formulario, cuando selecciono un tipo de campo, entonces debo ver opciones de configuración específicas
-3. Dado que he configurado un formulario, cuando guardo los cambios, entonces el formulario debe quedar disponible para censos
-
-**Tasks de Desarrollo:**
-- TASK-003-1: Crear interfaz FormBuilder en React
-- TASK-003-2: Implementar API de creación de formularios
-- TASK-003-3: Agregar validación de campos
-- TASK-003-4: Implementar persistencia en BD
-- TASK-003-5: Crear preview de formulario
-
-**Tasks de Testing:**
-- TEST-003-1: Pruebas de validación de campos
-- TEST-003-2: Pruebas E2E del builder
-- TEST-003-3: Pruebas de persistencia
+| Sprint | Periodo | Contenido | Estado de las incidencias |
+|--------|---------|-----------|---------------------------|
+| SIC Sprint 1 | 16/09 – 30/09/2026 | SIC-10, SIC-27, SIC-28 (autenticación, roles, usuarios) | Listo |
+| SIC Sprint 2 | 30/09 – 14/10/2026 | SIC-30 a SIC-35 (diseño: casos de uso, wireframes, estilos, navegación) | Listo |
+| SIC Sprint 3 | 28/10 – 11/11/2026 | SIC-36 a SIC-43 (arquitectura, base de datos, API, corrección de seguridad) | Listo |
+| SIC Sprint 4 | 01/12 – 03/12/2026 | Historias SIC-11 a SIC-26 y SIC-29; tareas SIC-44 a SIC-53; errores SIC-54 y SIC-55 | Listo |
 
 ---
 
-### US-010: Llenar Formulario Censal
+## 6. RESUMEN DE COBERTURA
 
-**Epic:** SUBMIT-001  
-**Título:** Como director de centro, quiero llenar el formulario censal con los datos de mi institución  
-**Story Points:** 8
-
-**Criterios de Aceptación:**
-1. Dado que soy director y hay un censo abierto, cuando accedo al formulario, entonces debo ver campos precargados
-2. Dado que estoy llenando el formulario, cuando cambio valores, entonces se deben guardar borradores automáticamente
-3. Dado que completo el formulario, cuando valido los datos, entonces debo recibir confirmación de campos correctos
-
-**Tasks de Desarrollo:**
-- TASK-010-1: Crear componente FormSubmit
-- TASK-010-2: Implementar pre-carga de datos
-- TASK-010-3: Implementar auto-save
-- TASK-010-4: Agregar validación en tiempo real
-- TASK-010-5: Crear servicio de guardado
-
-**Tasks de Testing:**
-- TEST-010-1: Pruebas de validación de datos
-- TEST-010-2: Pruebas E2E de llenado
-- TEST-010-3: Pruebas de auto-save
+| Indicador | Valor |
+|-----------|-------|
+| Requisitos funcionales | 20 |
+| RF con historia en Jira | 20 / 20 (100 %) |
+| RF implementados | 20 / 20 (100 %) |
+| RF con al menos una prueba automatizada | 20 / 20 (100 %) |
+| Endpoints de la API | 48 |
+| Pruebas de integración | 48, todas aprobadas |
+| Pruebas E2E | 8, todas aprobadas |
 
 ---
 
-## 6. ESTRUCTURA DE SPRINTS
-
-### Sprint 1: Fundamentos (1-2 semanas)
-- Configuración de proyecto
-- Arquitectura base
-- Autenticación (RF-001, RF-002)
-- Gestión de usuarios (RF-019)
-- **Épicas:** SEC-001, USER-001
-- **Story Points Totales:** 21
-
-### Sprint 2: Gestión de Formularios (2-3 semanas)
-- Crear/Editar/Eliminar formularios (RF-003, RF-004, RF-005)
-- Sistema de notificaciones (RF-017)
-- **Épicas:** FORM-001, NOTIF-001
-- **Story Points Totales:** 34
-
-### Sprint 3: Configuración y Envío (2-3 semanas)
-- Configurar censos (RF-006, RF-007, RF-008, RF-009)
-- Llenar y enviar formularios (RF-010, RF-011)
-- **Épicas:** CONFIG-001, SUBMIT-001
-- **Story Points Totales:** 39
-
-### Sprint 4: Validación y Reportes (2-3 semanas)
-- Validación de datos (RF-012, RF-013, RF-014)
-- Generación de reportes (RF-015, RF-016)
-- Auditoría (RF-018)
-- Asignación de técnicos (RF-020)
-- **Épicas:** VALIDATE-001, REPORT-001, AUDIT-001
-- **Story Points Totales:** 40
-
----
-
-## 7. RESUMEN DE COBERTURA
-
-- **Total de Requisitos Funcionales:** 20
-- **Total de Historias de Usuario:** 20 (US-001 a US-020)
-- **Total de Épicas:** 9
-- **Total de Story Points:** 134 (distribución Fibonacci)
-- **Total de Tasks de Desarrollo:** 60+
-- **Total de Tasks de Testing:** 60+
-- **Componentes Frontend:** 25+
-- **Componentes Backend:** 10+
-- **Colecciones de BD:** 11 (2 implementadas, 9 diseñadas)
-- **Endpoints API REST:** 37 (7 implementados + 30 diseñados), cobertura RF → endpoint 100%
-
----
-
-## 8. CRITERIOS DE FINALIZACIÓN
-
-Cada requisito funcional está mapeado a una historia de usuario  
-Cada historia tiene mínimo 3 criterios de aceptación  
-Cada criterio está escrito en formato Given-When-Then  
-Story points asignados usando escala Fibonacci  
-Tasks de desarrollo y testing identificadas  
-Componentes frontend y backend documentados  
-Esquema de BD normalizado y documentado  
-Épicas agrupadas por funcionalidad  
-Sprints balanceados por carga de trabajo  
-
----
-
-**Documento Generado:** Septiembre 16, 2026  
-**Última actualización:** Noviembre 10, 2026 (v2.0, Bitácora 3: trazabilidad requisito → endpoint)  
-**Próxima Revisión:** Al cierre del Sprint 2 en Jira
+**Documento actualizado:** 02/12/2026 · **Versión:** 3.0

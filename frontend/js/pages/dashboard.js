@@ -10,7 +10,7 @@ const MODULES = [
   { href: 'centros.html', title: 'Centros y técnicos', desc: 'Registrar centros educativos y asignar técnicos DAE.', icon: 'bi-building', perm: 'centers:manage' },
   { href: 'usuarios.html', title: 'Usuarios', desc: 'Registrar colaboradores, roles y estado de las cuentas.', icon: 'bi-people', perm: 'users:manage' },
   { href: 'reportes.html', title: 'Reportes', desc: 'Consolidados por región y descarga para Excel o PDF.', icon: 'bi-bar-chart-line', perm: 'reports:view' },
-  { href: 'notificaciones.html', title: 'Notificaciones', desc: 'Avisos del sistema y comunicados de la DAE.', icon: 'bi-bell', perm: 'notifications:view' },
+  { href: 'noticias.html', title: 'Noticias', desc: 'Avisos, circulares y capacitaciones del censo escolar.', icon: 'bi-newspaper' },
   { href: 'auditoria.html', title: 'Auditoría', desc: 'Historial de operaciones realizadas en el sistema.', icon: 'bi-clock-history', perm: 'audit:view' },
 ];
 
@@ -70,6 +70,20 @@ Layout.init().then(async (user) => {
     }
   } catch (err) {
     list.innerHTML = `<li class="list-group-item px-0 text-danger">${UI.escape(err.message)}</li>`;
+  }
+
+  const newsList = document.getElementById('latest-news');
+  try {
+    const news = await Api.get('/news?limit=3');
+    newsList.innerHTML = news.items.length
+      ? news.items.map((n) => `
+        <li class="list-group-item px-0">
+          <span class="d-block small news-date">${UI.formatDate(n.publishedAt)} · ${UI.escape(n.category)}</span>
+          <a class="fw-semibold" href="noticias.html#${n.id}">${UI.escape(n.title)}</a>
+        </li>`).join('')
+      : '<li class="list-group-item px-0 text-body-secondary">No hay noticias publicadas.</li>';
+  } catch (err) {
+    newsList.innerHTML = `<li class="list-group-item px-0 text-danger">${UI.escape(err.message)}</li>`;
   }
 
   const notifList = document.getElementById('recent-notifications');

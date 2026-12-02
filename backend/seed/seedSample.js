@@ -10,6 +10,7 @@
 require('dotenv').config();
 const mongoose = require('mongoose');
 const connectDB = require('../config/db');
+const News = require('../models/News');
 const Center = require('../models/Center');
 const Form = require('../models/Form');
 const Census = require('../models/Census');
@@ -37,6 +38,59 @@ const SAMPLE_FORM = {
     { fieldId: 'observaciones', label: 'Observaciones', type: 'text', required: false },
   ],
 };
+
+const DAY = 1000 * 60 * 60 * 24;
+const MEP_DOCS = 'https://www.mep.go.cr/sites/default/files/2026-11/';
+
+/** Noticias de ejemplo para el canal de noticias (RF-021). Se crean una sola vez por título. */
+function sampleNews(year) {
+  return [
+    {
+      title: `Inicia la recolección del Censo Escolar ${year} en SICEN`,
+      summary: 'Los directores de centro ya pueden ingresar a "Mi censo" para completar el formulario de su institución.',
+      body: `El periodo de recolección del Censo Escolar ${year} está abierto. Cada director encontrará el formulario de su centro en el módulo "Mi censo", donde puede guardar borradores y enviarlo cuando esté completo.\n\nLos técnicos de la DAE revisarán cada envío con las reglas de validación del sistema y podrán aceptarlo o devolverlo con observaciones.`,
+      category: 'Censo', featured: true, days: 0,
+      attachments: [{ label: 'Guía de llenado del Censo Escolar (referencia MEP)', url: `${MEP_DOCS}GuiaLlenadoCE-InformeFinal2026.pdf` }],
+    },
+    {
+      title: 'Circular sobre el Censo Escolar - Informe Final',
+      summary: 'Lineamientos para el registro de la información del informe final del censo escolar.',
+      body: 'Se comparte la circular de referencia con los lineamientos para el registro de la información del censo escolar. Antes de completar el formulario, revise las fechas, los responsables y las instrucciones de cada modalidad.',
+      category: 'Circular', featured: true, days: 2,
+      attachments: [{ label: 'Circular DVM-PICR-DPI-DAE-CIR-0002-2026 (referencia MEP)', url: `${MEP_DOCS}DVM-PICR-DPI-DAE-CIR-0002-2026.pdf` }],
+    },
+    {
+      title: 'Capacitación virtual para directores de centro',
+      summary: 'Sesión práctica sobre el llenado del formulario, el guardado de borradores y la corrección de formularios devueltos.',
+      body: 'La DAE realizará una sesión virtual para directores de centro. Se mostrará paso a paso cómo completar el formulario censal, cómo revisar las reglas de coherencia de la matrícula y cómo atender un formulario devuelto por el técnico.\n\nLa grabación quedará disponible en este canal de noticias.',
+      category: 'Capacitación', featured: true, days: 5, attachments: [],
+    },
+    {
+      title: 'Regla de coherencia: la matrícula por sexo debe sumar el total',
+      summary: 'El sistema verifica que estudiantes hombres + mujeres sea igual a la matrícula total antes de aceptar un formulario.',
+      body: 'Para mejorar la calidad de los datos, SICEN aplica una regla de coherencia: la suma de estudiantes hombres y mujeres debe coincidir con la matrícula total. Si no coincide, el técnico no podrá aceptar el formulario y lo devolverá con un comentario.',
+      category: 'Aviso', featured: true, days: 9, attachments: [],
+    },
+    {
+      title: 'Recordatorio: revise sus notificaciones antes de la fecha de cierre',
+      summary: 'Los formularios devueltos deben corregirse y reenviarse dentro del periodo del censo.',
+      body: 'Si su formulario fue devuelto, encontrará el comentario del técnico en "Mi censo" y en el centro de notificaciones. Corrija los datos indicados y vuelva a enviarlo antes de la fecha de cierre del censo.',
+      category: 'Aviso', featured: false, days: 14, attachments: [],
+    },
+  ];
+}
+
+async function seedNews(authorId, year) {
+  let created = 0;
+  for (const n of sampleNews(year)) {
+    const exists = await News.findOne({ title: n.title });
+    if (exists) continue;
+    const { days, ...data } = n;
+    await News.create({ ...data, publishedAt: new Date(Date.now() - days * DAY), createdBy: authorId });
+    created += 1;
+  }
+  return created;
+}
 
 async function seedSample() {
   const roles = await upsertRoles();
@@ -79,14 +133,16 @@ async function seedSample() {
     });
   }
 
-  return { centers: centers.length, form: form.title, census: `${census.name} (${census.status})` };
+  const news = await seedNews(jefatura._id, year);
+
+  return { centers: centers.length, form: form.title, census: `${census.name} (${census.status})`, news };
 }
 
 if (require.main === module) {
   (async () => {
     await connectDB();
     const r = await seedSample();
-    console.log(`[SICEN] Centros: ${r.centers} · Formulario: ${r.form} · Censo: ${r.census}`);
+    console.log(`[SICEN] Centros: ${r.centers} · Formulario: ${r.form} · Censo: ${r.census} · Noticias nuevas: ${r.news}`);
     console.log('[SICEN] Datos de ejemplo listos.');
     await mongoose.connection.close();
   })().catch((err) => {

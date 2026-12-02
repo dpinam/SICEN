@@ -8,7 +8,7 @@
 const ROLES = [
   {
     name: 'Jefatura DAE',
-    description: 'Administrador general: gestiona usuarios, centros, formularios, censos y reportes.',
+    description: 'Administrador general: gestiona usuarios, centros, formularios, censos, reportes y noticias.',
     permissions: [
       'users:manage',
       'centers:manage',
@@ -20,6 +20,7 @@ const ROLES = [
       'audit:view',
       'notifications:send',
       'notifications:view',
+      'news:manage',
     ],
   },
   {

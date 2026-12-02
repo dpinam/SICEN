@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SICEN - Sistema de Gestión de Censos Escolares del Ministerio de Educación Pública" />
+  <title>Noticias · SICEN</title>
+  <link rel="icon" type="image/png" href="img/favicon-32.png" />
+  <link rel="apple-touch-icon" href="img/favicon-180.png" />
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="vendor/bootstrap/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header id="app-header"></header>
+
+  <main id="contenido" class="container-xxl py-4" tabindex="-1">
+    <section class="page-header p-4 p-lg-5 mb-4 shadow-sm" aria-labelledby="page-title">
+      <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3">
+        <div>
+          <span class="kicker">Comunicación</span>
+          <h1 class="page-title mb-2" id="page-title">Noticias del censo escolar</h1>
+          <p class="mb-0">Avisos, circulares y capacitaciones de la DAE sobre el censo escolar (RF-021).</p>
+        </div>
+        <button type="button" class="btn btn-gold d-none" id="new-news-btn"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Nueva noticia</button>
+      </div>
+    </section>
+
+    <section class="news-band rounded-3 p-3 p-lg-4 mb-4" aria-labelledby="featured-title">
+      <h2 class="h4 text-white mb-3" id="featured-title">Noticias destacadas</h2>
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3" id="featured-grid">
+        <div class="col"><div class="news-card placeholder-glow p-3"><span class="placeholder col-8"></span></div></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="all-title">
+      <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-3">
+        <h2 class="h4 card-title-accent mb-0" id="all-title">Todas las noticias</h2>
+        <form class="row g-2 align-items-end" id="news-filter" role="search">
+          <div class="col-12 col-md-4">
+            <label class="form-label small mb-1" for="f-q">Búsqueda por texto</label>
+            <input type="search" class="form-control" id="f-q" placeholder="Buscar noticias" maxlength="80" />
+          </div>
+          <div class="col-6 col-md-2">
+            <label class="form-label small mb-1" for="f-category">Categoría</label>
+            <select class="form-select" id="f-category">
+              <option value="">Todas</option><option>Censo</option><option>Circular</option><option>Capacitación</option><option>Aviso</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-2">
+            <label class="form-label small mb-1" for="f-from">Desde</label>
+            <input type="date" class="form-control" id="f-from" />
+          </div>
+          <div class="col-6 col-md-2">
+            <label class="form-label small mb-1" for="f-to">Hasta</label>
+            <input type="date" class="form-control" id="f-to" />
+          </div>
+          <div class="col-6 col-md-2 d-grid">
+            <button type="button" class="btn btn-outline-primary" id="f-clear">Limpiar</button>
+          </div>
+        </form>
+      </div>
+      <p class="small text-body-secondary" id="news-count" aria-live="polite">Cargando...</p>
+      <div class="d-grid gap-3" id="news-list"></div>
+      <nav class="d-flex justify-content-center mt-4" aria-label="Paginación de noticias">
+        <ul class="pagination mb-0" id="news-pages"></ul>
+      </nav>
+    </section>
+  </main>
+
+  <footer id="app-footer"></footer>
+
+  <div class="modal fade" id="read-modal" tabindex="-1" aria-labelledby="read-title" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header align-items-start">
+          <div>
+            <p class="small text-body-secondary mb-1" id="read-meta">—</p>
+            <h2 class="modal-title h4" id="read-title">—</h2>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p class="lead fs-6 fw-semibold" id="read-summary"></p>
+          <article id="read-body" class="news-body"></article>
+          <div id="read-docs" class="d-flex flex-wrap gap-2 mt-3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="edit-modal" tabindex="-1" aria-labelledby="edit-title" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <form class="modal-content" id="edit-form" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="edit-title">Nueva noticia</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-danger d-none" role="alert" id="edit-error"></div>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label" for="n-title">Título</label>
+              <input class="form-control" id="n-title" required minlength="5" maxlength="160" />
+              <div class="invalid-feedback">Entre 5 y 160 caracteres.</div>
+            </div>
+            <div class="col-6 col-md-4">
+              <label class="form-label" for="n-category">Categoría</label>
+              <select class="form-select" id="n-category"><option>Censo</option><option>Circular</option><option>Capacitación</option><option>Aviso</option></select>
+            </div>
+            <div class="col-6 col-md-4">
+              <label class="form-label" for="n-status">Estado</label>
+              <select class="form-select" id="n-status"><option value="published">Publicada</option><option value="draft">Borrador</option></select>
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label" for="n-date">Fecha de publicación</label>
+              <input type="date" class="form-control" id="n-date" required />
+              <div class="invalid-feedback">Indique la fecha.</div>
+            </div>
+            <div class="col-12">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" id="n-featured" />
+                <label class="form-check-label" for="n-featured">Mostrar en "Noticias destacadas"</label>
+              </div>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="n-summary">Resumen</label>
+              <textarea class="form-control" id="n-summary" rows="2" required maxlength="300"></textarea>
+              <div class="invalid-feedback">Escriba un resumen (máximo 300 caracteres).</div>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="n-body">Contenido <span class="small text-body-secondary">(separe los párrafos con una línea en blanco)</span></label>
+              <textarea class="form-control" id="n-body" rows="7" required maxlength="8000"></textarea>
+              <div class="invalid-feedback">Escriba el contenido de la noticia.</div>
+            </div>
+          </div>
+          <fieldset class="mt-4">
+            <legend class="h6 d-flex justify-content-between align-items-center">
+              <span>Documentos adjuntos (enlaces)</span>
+              <button type="button" class="btn btn-sm btn-outline-primary" id="add-doc-btn"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Agregar documento</button>
+            </legend>
+            <div id="doc-list" class="d-grid gap-2"></div>
+          </fieldset>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="edit-submit">Guardar noticia</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="js/session.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/noticias.js"></script>
+</body>
+</html>

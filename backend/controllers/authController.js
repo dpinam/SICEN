@@ -3,12 +3,14 @@ const jwt = require('jsonwebtoken');
 
 const User = require('../models/User');
 const Role = require('../models/Role');
+const asyncHandler = require('../utils/asyncHandler');
+const HttpError = require('../utils/httpError');
+const { logAudit } = require('../utils/audit');
 const { isValidEmail, isNonEmptyString } = require('../utils/validators');
 
 const SALT_ROUNDS = 10;
 
 /**
- * POST /api/auth/register
  * Registro público de usuarios. Siempre asigna el rol
  * "Director de Centro Educativo" (perfil de menor privilegio operativo):
  * por seguridad se ignora cualquier "roleName" enviado en el cuerpo, para
@@ -19,91 +21,64 @@ const SALT_ROUNDS = 10;
  */
 const DEFAULT_ROLE = 'Director de Centro Educativo';
 
-async function register(req, res, next) {
-  try {
-    const { username, email, password } = req.body;
+/** POST /api/auth/register (RF-001) */
+const register = asyncHandler(async (req, res) => {
+  const { username, email, password, fullName } = req.body;
 
-    if (!isNonEmptyString(username, 3)) {
-      return res.status(400).json({ message: 'El nombre de usuario debe tener al menos 3 caracteres' });
-    }
-    if (!isValidEmail(email)) {
-      return res.status(400).json({ message: 'El correo electrónico no es válido' });
-    }
-    if (!isNonEmptyString(password, 8)) {
-      return res.status(400).json({ message: 'La contraseña debe tener al menos 8 caracteres' });
-    }
+  if (!isNonEmptyString(username, 3)) throw new HttpError(400, 'El nombre de usuario debe tener al menos 3 caracteres');
+  if (!isValidEmail(email)) throw new HttpError(400, 'El correo electrónico no es válido');
+  if (!isNonEmptyString(password, 8)) throw new HttpError(400, 'La contraseña debe tener al menos 8 caracteres');
 
-    const existing = await User.findOne({ $or: [{ email }, { username }] });
-    if (existing) {
-      return res.status(409).json({ message: 'Ya existe un usuario con ese correo o nombre de usuario' });
-    }
+  const existing = await User.findOne({ $or: [{ email: email.toLowerCase() }, { username }] });
+  if (existing) throw new HttpError(409, 'Ya existe un usuario con ese correo o nombre de usuario');
 
-    const role = await Role.findOne({ name: DEFAULT_ROLE });
-    if (!role) {
-      return res.status(400).json({
-        message: 'El rol indicado no existe. Ejecute el script de semilla (npm run seed:roles).',
-      });
-    }
+  const role = await Role.findOne({ name: DEFAULT_ROLE });
+  if (!role) throw new HttpError(500, 'Los roles base no existen. Ejecute npm run seed:roles.');
 
-    const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
+  const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
+  const user = await User.create({ username, email, fullName, passwordHash, roleId: role._id });
+  await logAudit({ ip: req.ip, user: { id: user._id } }, 'CREATE', 'users', user._id, { email: user.email, origen: 'registro' });
 
-    const user = await User.create({ username, email, passwordHash, roleId: role._id });
+  res.status(201).json({
+    message: 'Usuario registrado exitosamente',
+    user: { id: user._id, username: user.username, email: user.email, role: role.name },
+  });
+});
 
-    return res.status(201).json({
-      message: 'Usuario registrado exitosamente',
-      user: { id: user._id, username: user.username, email: user.email, role: role.name },
-    });
-  } catch (err) {
-    next(err);
+/** POST /api/auth/login (RF-001): devuelve un token JWT. */
+const login = asyncHandler(async (req, res) => {
+  const { email, password } = req.body;
+
+  if (!isValidEmail(email) || !isNonEmptyString(password)) {
+    throw new HttpError(400, 'Correo electrónico y contraseña son requeridos');
   }
-}
 
-/**
- * POST /api/auth/login
- * Autentica un usuario con correo y contraseña y devuelve un token JWT (RF-001).
- */
-async function login(req, res, next) {
-  try {
-    const { email, password } = req.body;
+  const user = await User.findOne({ email: email.toLowerCase() }).populate('roleId');
+  if (!user || user.status !== 'active' || !user.roleId) throw new HttpError(401, 'Credenciales inválidas');
 
-    if (!isValidEmail(email) || !isNonEmptyString(password)) {
-      return res.status(400).json({ message: 'Correo electrónico y contraseña son requeridos' });
-    }
+  const passwordMatches = await bcrypt.compare(password, user.passwordHash);
+  if (!passwordMatches) throw new HttpError(401, 'Credenciales inválidas');
 
-    const user = await User.findOne({ email }).populate('roleId');
-    if (!user || user.status !== 'active') {
-      return res.status(401).json({ message: 'Credenciales inválidas' });
-    }
+  const role = user.roleId;
+  const token = jwt.sign(
+    { id: user._id, email: user.email, roleName: role.name, permissions: role.permissions },
+    process.env.JWT_SECRET,
+    { expiresIn: process.env.JWT_EXPIRES_IN || '8h' }
+  );
 
-    const passwordMatches = await bcrypt.compare(password, user.passwordHash);
-    if (!passwordMatches) {
-      return res.status(401).json({ message: 'Credenciales inválidas' });
-    }
+  await logAudit({ ip: req.ip, user: { id: user._id } }, 'LOGIN', 'users', user._id, { email: user.email });
 
-    const role = user.roleId;
-    const tokenPayload = {
+  res.json({
+    token,
+    user: {
       id: user._id,
+      username: user.username,
+      fullName: user.fullName,
       email: user.email,
-      roleName: role.name,
+      role: role.name,
       permissions: role.permissions,
-    };
-
-    const token = jwt.sign(tokenPayload, process.env.JWT_SECRET, {
-      expiresIn: process.env.JWT_EXPIRES_IN || '8h',
-    });
-
-    return res.json({
-      token,
-      user: {
-        id: user._id,
-        username: user.username,
-        email: user.email,
-        role: role.name,
-      },
-    });
-  } catch (err) {
-    next(err);
-  }
-}
+    },
+  });
+});
 
 module.exports = { register, login };

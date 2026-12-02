@@ -1,24 +1,12 @@
 const Role = require('../models/Role');
+const asyncHandler = require('../utils/asyncHandler');
 
 /**
- * GET /api/roles
- * Lista los roles disponibles del sistema para asignación (RF-002, RF-019).
- * Solo accesible para la Jefatura DAE, que es quien registra colaboradores
- * y les asigna un rol.
+ * GET /api/roles (RF-002): roles disponibles para asignar a colaboradores.
  */
-async function listRoles(req, res, next) {
-  try {
-    const roles = await Role.find().sort({ name: 1 });
-    return res.json(
-      roles.map((r) => ({
-        id: r._id,
-        name: r.name,
-        description: r.description,
-      }))
-    );
-  } catch (err) {
-    next(err);
-  }
-}
+const listRoles = asyncHandler(async (req, res) => {
+  const roles = await Role.find().sort({ name: 1 });
+  res.json(roles.map((r) => ({ id: r._id, name: r.name, description: r.description, permissions: r.permissions })));
+});
 
 module.exports = { listRoles };

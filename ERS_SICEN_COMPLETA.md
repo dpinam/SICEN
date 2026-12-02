@@ -6,7 +6,7 @@
 **Institución:** Universidad CENFOTEC · SOFT-11 Proyecto Integrador 1
 **Periodo:** 2026-C3
 **Fecha:** Diciembre 2026
-**Versión:** 3.0 (entrega final)
+**Versión:** 3.1 (entrega final)
 **Estado:** Aprobado. Todos los requisitos están implementados y probados.
 
 ---
@@ -17,6 +17,7 @@
 |---------|-------|---------|
 | 1.0 | 16/09/2026 | Primera versión: perfiles de usuario, 20 requisitos funcionales, restricciones y requisitos no funcionales (Bitácora 1). |
 | 1.2 | 29/09/2026 | Referencias a Jira y GitHub y Sprint 1 (Bitácora 2). |
+| 3.1 | 02/12/2026 | Cambio solicitado por el cliente: se agrega **RF-021 Canal de noticias** (inspirado en la sección de noticias y del censo escolar del sitio del MEP). Además, la barra superior se rediseña y el modo claro/oscuro pasa a un botón siempre visible (sección 5.3). |
 | 3.0 | 02/12/2026 | Versión final, coherente con el código. Se cambia la numeración de los RF a la que usan la matriz de trazabilidad, el diseño y el código; la equivalencia con la numeración anterior queda en el Anexo A. Cada RF incluye ahora: criterios de aceptación verificables, endpoints, pantalla y pruebas que lo cubren. Se ajustan las restricciones y los requisitos no funcionales a lo implementado y medido. Se corrige el glosario: DAE = Dirección de Administración Educativa (Bitácora 4). |
 
 ---
@@ -64,7 +65,8 @@ Automatizar el ciclo completo del censo escolar: diseño del formulario, apertur
 - validación automática y manual: aceptar o devolver con comentario;
 - reportes por región con exportación a CSV (Excel) e impresión a PDF;
 - notificaciones internas y comunicados;
-- historial de auditoría.
+- historial de auditoría;
+- canal de noticias del censo (avisos, circulares y capacitaciones) con búsqueda y documentos adjuntos.
 
 **Fuera de alcance** (posibles mejoras futuras):
 
@@ -80,7 +82,7 @@ Automatizar el ciclo completo del censo escolar: diseño del formulario, apertur
 
 | Rol (en el sistema) | Descripción | Permisos implementados |
 |---------------------|-------------|------------------------|
-| **Jefatura DAE** | Administra el sistema y el proceso censal. | `users:manage`, `centers:manage`, `assignments:manage`, `forms:manage`, `census:manage`, `submissions:view`, `reports:view`, `audit:view`, `notifications:send`, `notifications:view` |
+| **Jefatura DAE** | Administra el sistema y el proceso censal. | `users:manage`, `centers:manage`, `assignments:manage`, `forms:manage`, `census:manage`, `submissions:view`, `reports:view`, `audit:view`, `notifications:send`, `notifications:view`, `news:manage` |
 | **Técnico DAE** | Da seguimiento y valida los formularios de los centros que tiene asignados. | `submissions:validate`, `reports:view`, `notifications:send`, `notifications:view` |
 | **Director de Centro Educativo** | Llena y envía el formulario censal de su centro (un centro por director). | `forms:fill`, `forms:submit`, `notifications:view` |
 | **Supervisor de Centro Educativo** | Consulta el estado de los censos y los reportes. | `census:view`, `reports:view`, `notifications:view` |
@@ -324,6 +326,20 @@ Formato de cada requisito: descripción, actor, criterios de aceptación (CA), e
 - **Pantalla:** `auditoria.html`.
 - **Pruebas:** PI-43.
 
+#### RF-021: Canal de noticias del censo
+- **Descripción:** la Jefatura DAE publica noticias del censo escolar (avisos, circulares, capacitaciones) con documentos adjuntos, por ejemplo la guía de llenado. Todos los usuarios las consultan, al estilo de la sección de noticias del sitio del MEP. *Cambio solicitado por el cliente el 02/12/2026.*
+- **Actor:** Jefatura DAE (publica); todos los roles (consultan).
+- **Criterios de aceptación:**
+  - CA1: la página muestra "Noticias destacadas" (las 4 más recientes marcadas como destacadas) y la lista completa, paginada y ordenada de la más reciente a la más antigua.
+  - CA2: se puede buscar por texto y filtrar por categoría y rango de fechas, con el total de resultados ("Mostrando X de N").
+  - CA3: cada noticia se lee completa con su fecha, categoría, autor y documentos adjuntos (hasta 5 enlaces http/https).
+  - CA4: validaciones: título de 5 a 160 caracteres, resumen obligatorio de hasta 300, categoría válida y enlaces válidos (si no, 400).
+  - CA5: solo la Jefatura publica, edita o elimina (otros roles reciben 403); los borradores solo los ve la Jefatura.
+  - CA6: al publicar una noticia se notifica a todos los usuarios activos, y el panel principal muestra las 3 últimas.
+- **Endpoints:** `GET /api/news`, `GET /api/news/:id`, `POST /api/news`, `PUT /api/news/:id`, `DELETE /api/news/:id`.
+- **Pantalla:** `noticias.html` y el panel principal (`dashboard.html`).
+- **Pruebas:** PI-49 a PI-53, E2E-09.
+
 ---
 
 ## 5. RESTRICCIONES DE DISEÑO E IMPLEMENTACIÓN
@@ -349,6 +365,7 @@ Formato de cada requisito: descripción, actor, criterios de aceptación (CA), e
 - HTML semántico: `header`, `nav`, `main`, `section`, `article`, `aside` y `footer`.
 - Texto alternativo (`alt`) en todas las imágenes.
 - Errores y confirmaciones en avisos (toasts) y ventanas modales; no se usan `alert()` ni `confirm()`.
+- El botón de modo claro/oscuro está siempre visible en la barra superior y en el inicio de sesión: un solo clic cambia el tema.
 
 ### 5.4 Seguridad
 - JWT en cada petición protegida. El backend vuelve a cargar el usuario en cada petición, así que una cuenta desactivada pierde el acceso de inmediato.
@@ -368,8 +385,8 @@ Formato de cada requisito: descripción, actor, criterios de aceptación (CA), e
 | RNF-03 | Accesibilidad | WCAG 2.1 AA | Modo claro, oscuro y automático (`prefers-color-scheme`); alto contraste (`prefers-contrast: more`); `alt`, etiquetas `label` y regiones `aria-live` |
 | RNF-04 | Diseño adaptable | Sin desplazamiento horizontal a 390 px | Verificado en la prueba E2E-06 |
 | RNF-05 | Confiabilidad | Errores con el código HTTP correcto y mensaje claro | Verificado en PI-44 a PI-48 |
-| RNF-06 | Mantenibilidad | Pruebas automatizadas de la API | 48 pruebas de integración, todas aprobadas |
-| RNF-07 | Persistencia | Todos los datos en MongoDB Atlas | 10 colecciones con validación por esquema |
+| RNF-06 | Mantenibilidad | Pruebas automatizadas de la API | 53 pruebas de integración, todas aprobadas |
+| RNF-07 | Persistencia | Todos los datos en MongoDB Atlas | 11 colecciones con validación por esquema |
 
 ---
 
@@ -414,7 +431,8 @@ La ERS v1.x numeraba los requisitos de otra forma que la matriz de trazabilidad 
 | RF-019 | Consultar historial de gestiones | RF-018 |
 | RF-020 | Ver estado del censo | RF-006, RF-015 (avance) |
 | — | (no existía como RF) | RF-001 Autenticación |
+| — | (nuevo, 02/12/2026) | RF-021 Canal de noticias |
 
 ---
 
-**Documento actualizado:** 02/12/2026 · **Versión:** 3.0 · **Estado:** Aprobado
+**Documento actualizado:** 02/12/2026 · **Versión:** 3.1 · **Estado:** Aprobado

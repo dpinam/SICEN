@@ -5,7 +5,7 @@
 **Correo:** dpinam@ucenfotec.ac.cr
 **Periodo:** 2026-C3
 **Fecha:** Diciembre 2026
-**Versión:** 3.0 (entrega final · Bitácora 4)
+**Versión:** 3.1 (entrega final · Bitácora 4)
 
 ---
 
@@ -16,6 +16,7 @@
 | 1.0 | 16/09/2026 | RF → épicas → historias (Bitácora 1). |
 | 1.1 | 29/09/2026 | Se agregan los wireframes WF-01 a WF-09 (Bitácora 2). |
 | 2.0 | 10/11/2026 | Se agregan la trazabilidad RF → endpoint y el estado implementado/diseñado (Bitácora 3). |
+| 3.1 | 02/12/2026 | Se agrega RF-021 Canal de noticias (cambio solicitado por el cliente): historia SIC-56, tareas SIC-57 y SIC-58, endpoints `/api/news`, colección `news` y pruebas PI-49 a PI-53. |
 | 3.0 | 02/12/2026 | Los 20 RF están **implementados y probados**. Cambios: claves reales de Jira (`SIC-xx`), componentes reales (páginas, scripts, controladores y colecciones), endpoints finales y casos de prueba que verifican cada RF. Se documenta la diferencia de numeración `US-xxx` entre Jira y la matriz anterior. |
 
 ---
@@ -61,6 +62,7 @@ La matriz relaciona cada requisito funcional de la [ERS v3.0](ERS_SICEN_COMPLETA
 | RF-018 | Historial auditable | SIC-7 AUDIT-001 | SIC-26 | `auditoria.html` / `js/pages/auditoria.js` | `auditController`, `utils/audit` | auditlogs | WF-09 | PI-43 | Implementado y probado |
 | RF-019 | Gestión de usuarios | SIC-8 USERS-001 | SIC-28 | `usuarios.html` / `js/pages/usuarios.js` | `userController` | users | WF-06 | PI-07 a PI-12, E2E-01 | Implementado y probado |
 | RF-020 | Centros y asignación de técnicos | SIC-8 USERS-001 | SIC-29 | `centros.html` / `js/pages/centros.js` | `centerController`, `assignmentController` | centers, assignments | WF-06 | PI-14 a PI-17, PI-27 | Implementado y probado |
+| RF-021 | Canal de noticias | SIC-6 NOTIF-001 | SIC-56 | `noticias.html` / `js/pages/noticias.js`; últimas noticias en `dashboard.html` | `newsController` | news, notifications | — (nuevo) | PI-49 a PI-53, E2E-09 | Implementado y probado |
 
 ---
 
@@ -112,6 +114,11 @@ La matriz relaciona cada requisito funcional de la [ERS v3.0](ERS_SICEN_COMPLETA
 | RF-017 | PATCH | `/api/notifications/read-all`, `/:id/read` | `markAllRead` / `markRead` | Autenticado | 200 / 404 |
 | RF-017 | DELETE | `/api/notifications/:id` | `notificationController.removeMine` | Autenticado | 200 / 404 |
 | RF-018 | GET | `/api/audit-logs` | `auditController.listAuditLogs` | `audit:view` | 200 / 403 |
+| RF-021 | GET | `/api/news` | `newsController.listNews` | Autenticado | 200 / 400 |
+| RF-021 | GET | `/api/news/:id` | `newsController.getNews` | Autenticado | 200 / 404 |
+| RF-021 | POST | `/api/news` | `newsController.createNews` | `news:manage` | 201 / 400, 403 |
+| RF-021 | PUT | `/api/news/:id` | `newsController.updateNews` | `news:manage` | 200 / 400, 404 |
+| RF-021 | DELETE | `/api/news/:id` | `newsController.deleteNews` | `news:manage` | 200 / 404 |
 
 ---
 
@@ -122,7 +129,7 @@ La matriz relaciona cada requisito funcional de la [ERS v3.0](ERS_SICEN_COMPLETA
 | Página | Script | RF |
 |--------|--------|----|
 | `index.html` | `js/pages/login.js` | RF-001 |
-| `dashboard.html` | `js/pages/dashboard.js` | RF-002, RF-006 (censos abiertos), RF-017 (recientes) |
+| `dashboard.html` | `js/pages/dashboard.js` | RF-002, RF-006 (censos abiertos), RF-017 (recientes), RF-021 (últimas noticias) |
 | `usuarios.html` | `js/pages/usuarios.js` | RF-002, RF-019 |
 | `centros.html` | `js/pages/centros.js` | RF-020 |
 | `formularios.html` | `js/pages/formularios.js` | RF-003, RF-004, RF-005 |
@@ -132,6 +139,7 @@ La matriz relaciona cada requisito funcional de la [ERS v3.0](ERS_SICEN_COMPLETA
 | `reportes.html` | `js/pages/reportes.js` | RF-015, RF-016 |
 | `notificaciones.html` | `js/pages/notificaciones.js` | RF-017 |
 | `auditoria.html` | `js/pages/auditoria.js` | RF-018 |
+| `noticias.html` | `js/pages/noticias.js` | RF-021 |
 | Todas | `js/session.js`, `js/api.js`, `js/ui.js`, `js/layout.js`, `js/theme.js` | RF-001, RF-002, accesibilidad |
 
 ### 4.2 Backend
@@ -148,6 +156,7 @@ La matriz relaciona cada requisito funcional de la [ERS v3.0](ERS_SICEN_COMPLETA
 | `reportController` | RF-015, RF-016 |
 | `notificationController`, `utils/notify` | RF-017 |
 | `auditController`, `utils/audit` | RF-018 |
+| `newsController` | RF-021 |
 | `errorHandler`, `validateObjectId`, `asyncHandler`, `HttpError` | Todos (manejo de errores) |
 
 ### 4.3 Colecciones (MongoDB Atlas)
@@ -164,6 +173,7 @@ La matriz relaciona cada requisito funcional de la [ERS v3.0](ERS_SICEN_COMPLETA
 | `validations` | RF-012 a RF-014 |
 | `notifications` | RF-017 |
 | `auditlogs` | RF-018 |
+| `news` | RF-021 |
 
 ---
 
@@ -174,7 +184,7 @@ La matriz relaciona cada requisito funcional de la [ERS v3.0](ERS_SICEN_COMPLETA
 | SIC Sprint 1 | 16/09 – 30/09/2026 | SIC-10, SIC-27, SIC-28 (autenticación, roles, usuarios) | Listo |
 | SIC Sprint 2 | 30/09 – 14/10/2026 | SIC-30 a SIC-35 (diseño: casos de uso, wireframes, estilos, navegación) | Listo |
 | SIC Sprint 3 | 28/10 – 11/11/2026 | SIC-36 a SIC-43 (arquitectura, base de datos, API, corrección de seguridad) | Listo |
-| SIC Sprint 4 | 01/12 – 03/12/2026 | Historias SIC-11 a SIC-26 y SIC-29; tareas SIC-44 a SIC-53; errores SIC-54 y SIC-55 | Listo |
+| SIC Sprint 4 | 01/12 – 03/12/2026 | Historias SIC-11 a SIC-26, SIC-29 y SIC-56; tareas SIC-44 a SIC-53, SIC-57 y SIC-58; errores SIC-54, SIC-55 y SIC-59 | Listo |
 
 ---
 
@@ -182,14 +192,14 @@ La matriz relaciona cada requisito funcional de la [ERS v3.0](ERS_SICEN_COMPLETA
 
 | Indicador | Valor |
 |-----------|-------|
-| Requisitos funcionales | 20 |
-| RF con historia en Jira | 20 / 20 (100 %) |
-| RF implementados | 20 / 20 (100 %) |
-| RF con al menos una prueba automatizada | 20 / 20 (100 %) |
-| Endpoints de la API | 48 |
-| Pruebas de integración | 48, todas aprobadas |
-| Pruebas E2E | 8, todas aprobadas |
+| Requisitos funcionales | 21 |
+| RF con historia en Jira | 21 / 21 (100 %) |
+| RF implementados | 21 / 21 (100 %) |
+| RF con al menos una prueba automatizada | 21 / 21 (100 %) |
+| Endpoints de la API | 53 |
+| Pruebas de integración | 53, todas aprobadas (MongoDB local y Atlas) |
+| Pruebas E2E | 10, todas aprobadas |
 
 ---
 
-**Documento actualizado:** 02/12/2026 · **Versión:** 3.0
+**Documento actualizado:** 02/12/2026 · **Versión:** 3.1

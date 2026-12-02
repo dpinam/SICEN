@@ -6,7 +6,7 @@
 **Institución:** Universidad CENFOTEC · SOFT-11 Proyecto Integrador 1
 **Periodo:** 2026-C3
 **Fecha:** Diciembre 2026
-**Versión:** 3.0 (entrega final)
+**Versión:** 3.1 (entrega final)
 **Documentos asociados:** [ERS v3.0](ERS_SICEN_COMPLETA.md) · [Matriz de trazabilidad v3.0](MATRIZ_TRAZABILIDAD_SICEN.md) · [Plan de pruebas](PLAN_DE_PRUEBAS_SICEN.md)
 
 ---
@@ -17,7 +17,8 @@
 |---------|-------|---------|
 | 1.0 | 29/09/2026 | Propósito y alcance, casos de uso, wireframes WF-01 a WF-09, guía de estilos, usabilidad y navegación (Bitácora 2). |
 | 2.0 | 10/11/2026 | Arquitectura por capas y patrones, diseño de la base de datos, estructura de carpetas, API REST y tecnologías (Bitácora 3). |
-| 3.0 | 02/12/2026 | Documento coherente con el sistema terminado (Bitácora 4): (1) los 20 RF quedan **implementados**; (2) las respuestas del formulario pasan a estar **embebidas** en `submissions`, por lo que la colección `responses` se elimina; (3) la autorización es por **permiso** (`requirePermission`) y no por nombre de rol; (4) la API final tiene 48 endpoints, con el permiso que exige cada uno; (5) el frontend se rehízo con **Bootstrap 5.3**, con 11 páginas semánticas, modo claro/oscuro/automático y alto contraste; (6) se agregan el manejo de errores y las decisiones de diseño validadas. |
+| 3.1 | 02/12/2026 | Cambio solicitado por el cliente: canal de noticias (RF-021) con la colección `news` y 5 endpoints; nueva barra superior (chip de usuario con menú de cuenta, botón único de tema siempre visible, menú "Administración"). |
+| 3.0 | 02/12/2026 | Documento coherente con el sistema terminado (Bitácora 4): (1) los 20 RF quedan **implementados**; (2) las respuestas del formulario pasan a estar **embebidas** en `submissions`, por lo que la colección `responses` se elimina; (3) la autorización es por **permiso** (`requirePermission`) y no por nombre de rol; (4) la API final tiene 48 endpoints (53 en la versión 3.1), con el permiso que exige cada uno; (5) el frontend se rehízo con **Bootstrap 5.3**, con 11 páginas semánticas, modo claro/oscuro/automático y alto contraste; (6) se agregan el manejo de errores y las decisiones de diseño validadas. |
 
 ---
 
@@ -27,7 +28,7 @@
 Este documento describe **cómo está construido** SICEN: el análisis del dominio, la arquitectura, la base de datos, la API REST, la interfaz y la navegación. Complementa la ERS, que dice *qué* hace el sistema, y la matriz de trazabilidad, que relaciona cada requisito con su implementación.
 
 ### 1.2 Alcance
-Cubre los 4 perfiles (Jefatura DAE, Técnico DAE, Director de Centro Educativo y Supervisor de Centro Educativo) y los 20 requisitos funcionales, agrupados en 9 módulos:
+Cubre los 4 perfiles (Jefatura DAE, Técnico DAE, Director de Centro Educativo y Supervisor de Centro Educativo) y los 21 requisitos funcionales, agrupados en 10 módulos:
 
 1. Autenticación
 2. Usuarios
@@ -38,8 +39,9 @@ Cubre los 4 perfiles (Jefatura DAE, Técnico DAE, Director de Centro Educativo y
 7. Validación
 8. Reportes
 9. Notificaciones y auditoría
+10. Noticias
 
-**Estado:** los 20 RF están implementados y cubiertos por pruebas automatizadas (ver [PLAN_DE_PRUEBAS_SICEN.md](PLAN_DE_PRUEBAS_SICEN.md)).
+**Estado:** los 21 RF están implementados y cubiertos por pruebas automatizadas (ver [PLAN_DE_PRUEBAS_SICEN.md](PLAN_DE_PRUEBAS_SICEN.md)).
 
 ---
 
@@ -50,11 +52,11 @@ Está en `diagramas/sicen_casos_uso.html`. Resumen de los actores y sus casos de
 
 | Actor | Casos de uso |
 |-------|--------------|
-| Jefatura DAE | Gestionar usuarios · Gestionar centros · Asignar técnico · Gestionar formularios · Configurar, abrir, pausar y cerrar censos · Ver reportes · Enviar comunicados · Consultar auditoría |
+| Jefatura DAE | Publicar noticias · Gestionar usuarios · Gestionar centros · Asignar técnico · Gestionar formularios · Configurar, abrir, pausar y cerrar censos · Ver reportes · Enviar comunicados · Consultar auditoría |
 | Técnico DAE | Revisar formularios recibidos · Ejecutar reglas de validación · Aceptar o devolver formularios · Ver reportes · Enviar comunicados a directores |
 | Director de Centro | Ver censos abiertos · Llenar el formulario · Guardar borrador · Enviar · Corregir y reenviar |
 | Supervisor de Centro | Consultar censos y avance · Ver reportes |
-| Todos | Iniciar y cerrar sesión · Ver perfil · Ver notificaciones · Cambiar el tema |
+| Todos | Iniciar y cerrar sesión · Ver perfil · Ver notificaciones · Leer noticias · Cambiar el tema |
 
 ### 2.2 Ciclo de vida del censo (máquina de estados)
 
@@ -119,6 +121,7 @@ Solo se puede editar en `draft` o `returned`, y siempre que el censo esté `OPEN
 | WF-07 Reportes | `reportes.html` | Jefatura, Técnico, Supervisor | RF-015, RF-016 |
 | WF-08 Centro de notificaciones | `notificaciones.html` | Todos | RF-017 |
 | WF-09 Historial de auditoría | `auditoria.html` | Jefatura | RF-018 |
+| — Canal de noticias (nuevo) | `noticias.html` | Todos (publica la Jefatura) | RF-021 |
 
 Los wireframes de baja fidelidad están en `diagramas/sicen_wireframes.html`.
 
@@ -135,8 +138,14 @@ Los wireframes de baja fidelidad están en `diagramas/sicen_wireframes.html`.
 
 - **Tipografía:** Libre Baskerville (títulos, serif institucional) e Inter (interfaz). Las dos se sirven localmente desde `frontend/vendor/fonts`.
 - **Framework:** Bootstrap 5.3.3. La identidad del MEP se aplica sobrescribiendo las **variables CSS de Bootstrap** en `css/styles.css` (`--bs-primary`, `--bs-body-bg`, `--bs-list-group-active-bg`, `--bs-progress-bar-bg`, etc.), sin modificar Bootstrap.
+- **Barra superior (rediseñada a pedido del cliente):**
+  - a la izquierda, la marca SICEN y los módulos del rol (Inicio, Noticias, Mi censo, Validación, Censos, Reportes); los de administración (Usuarios, Centros, Formularios, Auditoría) se agrupan en el menú **Administración**;
+  - la página actual se marca con una línea dorada inferior;
+  - a la derecha, el **botón de tema** (luna/sol) siempre visible, la campana con el contador de notificaciones y el **chip de usuario** (avatar con iniciales, nombre y rol);
+  - el chip abre el menú de la cuenta: avatar, nombre, correo, rol y centro; Mi perfil; Mis notificaciones; el interruptor de alto contraste y Cerrar sesión;
+  - en teléfonos todo cabe en una línea y los módulos se abren con el botón de menú.
 - **Componentes:**
-  - barra de navegación adaptable (`navbar-expand-xl`) con menú de usuario;
+  - barra de navegación adaptable (`navbar-expand-xl`);
   - tarjetas de módulo;
   - tablas `table-responsive`;
   - ventanas modales para crear, editar y confirmar;
@@ -152,7 +161,7 @@ Los wireframes de baja fidelidad están en `diagramas/sicen_wireframes.html`.
 | Sin estilos en línea | Ningún atributo `style=` ni bloque `<style>` en el HTML. Los anchos de las barras de progreso usan clases `.pct-0` … `.pct-100`. |
 | HTML semántico | `header`, `nav`, `main`, `section`, `article`, `aside` y `footer` en todas las páginas, con un enlace "Saltar al contenido". |
 | Texto alternativo | `alt` en todos los logotipos; los íconos decorativos llevan `aria-hidden="true"` y los botones de solo ícono, `aria-label`. |
-| Modo claro/oscuro y alto contraste (WCAG AA) | `data-bs-theme` (claro/oscuro), modo automático con `@media (prefers-color-scheme: dark)` y alto contraste con `[data-contrast='high']` y `@media (prefers-contrast: more)`. La preferencia se guarda en el navegador y se aplica antes de pintar la página (`js/theme.js`). |
+| Modo claro/oscuro y alto contraste (WCAG AA) | Un solo botón visible en la barra y en el inicio de sesión cambia entre claro y oscuro (`data-bs-theme`). Sin preferencia guardada se sigue el sistema con `@media (prefers-color-scheme: dark)`. El alto contraste usa `[data-contrast='high']` y `@media (prefers-contrast: more)`. La preferencia se aplica antes de pintar la página (`js/theme.js`). |
 | Actualización dinámica sin recargar | Todas las altas, ediciones, cambios de estado y eliminaciones actualizan la tabla o la tarjeta en memoria. El contador de notificaciones se consulta cada 60 s. |
 | Errores sin `alert()` y sin envíos duplicados | Errores dentro del formulario (`.alert` con `role="alert"`), avisos (`UI.toast`), confirmaciones en modal (`UI.confirm`). `UI.setLoading` desactiva el botón y muestra un indicador mientras la petición está en curso. |
 | Validación en el cliente | Validación HTML5 (`required`, `minlength`, `pattern`, `min`/`max`, `type="email"`) con estilos de Bootstrap (`was-validated`, `invalid-feedback`), más reglas propias (fechas del censo, identificadores únicos de campo). |
@@ -179,6 +188,7 @@ flowchart TD
   D --> V[validacion.html]:::t
   D --> M[mi-censo.html]:::d
   D --> N[notificaciones.html]
+  D --> NO[noticias.html]
   classDef j fill:#e8edf7,stroke:#021a53
   classDef js fill:#e8edf7,stroke:#cfac65
   classDef jts fill:#fff6e0,stroke:#cfac65
@@ -186,7 +196,7 @@ flowchart TD
   classDef d fill:#fde8e8,stroke:#b02a37
 ```
 
-- La barra superior muestra solo los módulos permitidos (`NAV_ITEMS` en `js/layout.js`).
+- La barra superior muestra solo los módulos permitidos (`NAV_ITEMS` y `ADMIN_ITEMS` en `js/layout.js`).
 - Si alguien abre una página sin permiso, se le redirige a `dashboard.html?sinacceso=1` con un aviso.
 - Si la sesión expira (401), se vuelve a `index.html?expirada=1`.
 
@@ -202,9 +212,9 @@ El mapa interactivo de la versión 1.0 sigue en `diagramas/sicen_diagrama.html`.
 
 | Capa | Responsabilidad | Componentes |
 |------|-----------------|-------------|
-| **1. Presentación** | Mostrar la interfaz, validar el formato de los datos, consumir la API y mostrar errores. No contiene reglas de negocio. | 11 páginas HTML, `css/styles.css`, `js/session.js`, `js/api.js`, `js/ui.js`, `js/layout.js`, `js/theme.js`, `js/pages/*.js`, `vendor/` |
+| **1. Presentación** | Mostrar la interfaz, validar el formato de los datos, consumir la API y mostrar errores. No contiene reglas de negocio. | 12 páginas HTML, `css/styles.css`, `js/session.js`, `js/api.js`, `js/ui.js`, `js/layout.js`, `js/theme.js`, `js/pages/*.js`, `vendor/` |
 | **2. Lógica / API** | API REST: autenticación JWT, autorización por permisos, validación, reglas de negocio, auditoría y notificaciones. | `app.js`, `server.js`, `routes/`, `middlewares/`, `controllers/`, `services/`, `utils/`, `models/` |
-| **3. Datos** | Persistir los documentos. | MongoDB Atlas, base `sicen`, 10 colecciones |
+| **3. Datos** | Persistir los documentos. | MongoDB Atlas, base `sicen`, 11 colecciones |
 
 El backend también sirve el frontend como archivos estáticos (`express.static`). Así, `npm start` levanta todo el sistema en `http://localhost:4000`.
 
@@ -367,6 +377,19 @@ Todas las colecciones tienen `_id` (ObjectId) y, cuando aplica, `createdAt`/`upd
 | `details` | Mixed | No | Datos clave de la operación (nunca contraseñas) |
 | `ip` / `timestamp` | String / Date | No / Sí (por defecto) | — |
 
+#### `news` (RF-021)
+| Campo | Tipo | Oblig. | Único | Validación |
+|-------|------|:-----:|:----:|------------|
+| `title` | String | Sí | No | 5 a 160 caracteres |
+| `summary` | String | Sí | No | Máximo 300 caracteres |
+| `body` | String | Sí | No | Máximo 8000 caracteres; párrafos separados por una línea en blanco |
+| `category` | String | Sí (por defecto) | No | `Censo`, `Circular`, `Capacitación` o `Aviso` |
+| `featured` | Boolean | Sí (por defecto) | No | Aparece en "Noticias destacadas" |
+| `status` | String | Sí (por defecto) | No | `published` o `draft` |
+| `publishedAt` | Date | Sí (por defecto) | No | Orden de la lista |
+| `attachments[]` | `{ label, url }` | No | — | Máximo 5; `url` debe empezar con http:// o https:// |
+| `createdBy` | ObjectId → users | Sí | No | Autor (Jefatura DAE) |
+
 ### 6.3 Relaciones y cardinalidad
 
 | Relación | Card. | Referencia |
@@ -380,9 +403,10 @@ Todas las colecciones tienen `_id` (ObjectId) y, cuando aplica, `createdAt`/`upd
 | centers — submissions | 1 : N (1 por censo) | `submissions.centerId` |
 | submissions — validations | 1 : N | `validations.submissionId` |
 | users — notifications / auditlogs | 1 : N | `userId` |
+| users — news | 1 : N | `news.createdBy` |
 
 ### 6.4 Índices
-`users.email` y `users.username` (únicos), `roles.name` (único), `centers.code` (único), `centers.directorId` (único parcial), `assignments.centerId` (único parcial con `active: true`), `submissions {censusId, centerId}` (único), `validations {submissionId, createdAt}`, `notifications {userId, createdAt}`, `auditlogs {timestamp}` y `{userId, timestamp}`.
+`users.email` y `users.username` (únicos), `roles.name` (único), `centers.code` (único), `centers.directorId` (único parcial), `assignments.centerId` (único parcial con `active: true`), `submissions {censusId, centerId}` (único), `validations {submissionId, createdAt}`, `notifications {userId, createdAt}`, `auditlogs {timestamp}` y `{userId, timestamp}`, `news {status, publishedAt}`.
 
 ---
 
@@ -395,20 +419,20 @@ SICEN/
 │   ├── app.js                   Express: CORS, JSON, rutas /api/*, frontend estático y errores
 │   ├── config/db.js             connectDB(uri, dbName)
 │   ├── models/                  User, Role, Center, Assignment, Form, Census, Submission,
-│   │                            Validation, Notification, AuditLog
+│   │                            Validation, Notification, AuditLog, News
 │   ├── controllers/             auth, user, role, center, assignment, form, census,
-│   │                            submission, report, notification, audit
-│   ├── routes/                  Un archivo por recurso (11)
+│   │                            submission, report, notification, audit, news
+│   ├── routes/                  Un archivo por recurso (12)
 │   ├── middlewares/             authMiddleware (requireAuth), permissionMiddleware
 │   │                            (requirePermission, hasPermission), validateObjectId, errorHandler
 │   ├── services/                submissionRules (normalizar, validar y reglas de coherencia)
 │   ├── utils/                   asyncHandler, httpError, audit, notify, validators
 │   ├── seed/                    roleDefinitions, seedHelpers, seedRoles, seedUsers, seedSample
-│   ├── tests/                   01..04 *.test.js (48 casos), helpers, run-atlas, performance
+│   ├── tests/                   01..05 *.test.js (53 casos), helpers, run-atlas, performance
 │   ├── .env.example
 │   └── package.json
 ├── frontend/
-│   ├── index.html … auditoria.html   11 páginas
+│   ├── index.html … noticias.html    12 páginas
 │   ├── css/styles.css           Identidad MEP, temas y alto contraste
 │   ├── js/theme.js              Aplica el tema antes de pintar la página
 │   ├── js/session.js            Token, usuario y permisos
@@ -478,8 +502,13 @@ Prefijo base: `/api`. Las rutas marcadas "Autenticado" piden solo un token váli
 | RF-017 | PATCH | `/notifications/:id/read` | Marcar una como leída | Autenticado (propia) |
 | RF-017 | DELETE | `/notifications/:id` | Eliminar | Autenticado (propia) |
 | RF-018 | GET | `/audit-logs?action=&resourceType=&from=&to=&page=&limit=` | Historial paginado | `audit:view` |
+| RF-021 | GET | `/news?q=&category=&from=&to=&featured=&page=&limit=` | Noticias publicadas, paginadas | Autenticado |
+| RF-021 | GET | `/news/:id` | Detalle de una noticia | Autenticado |
+| RF-021 | POST | `/news` | Publicar noticia (avisa a todos) | `news:manage` |
+| RF-021 | PUT | `/news/:id` | Editar noticia | `news:manage` |
+| RF-021 | DELETE | `/news/:id` | Eliminar noticia | `news:manage` |
 
-**Total:** 48 endpoints (47 de negocio más `/health`). Usan GET, POST, PUT, PATCH y DELETE.
+**Total:** 53 endpoints (52 de negocio más `/health`). Usan GET, POST, PUT, PATCH y DELETE.
 
 ---
 
@@ -515,7 +544,9 @@ Prefijo base: `/api`. Las rutas marcadas "Autenticado" piden solo un token váli
 | Reporte en CSV con `;` y BOM | Excel en español lo abre directamente | RF-016 |
 | Modo oscuro y alto contraste | Requisito de accesibilidad WCAG AA | Sección 3.3 |
 | Un solo servidor para la API y el frontend | Instalación simple para la DAE (`npm start`) | README |
+| Canal de noticias como el del sitio del MEP | Los centros necesitan circulares, guías y avisos en un solo lugar | Solicitado por el cliente el 02/12/2026 (RF-021) |
+| Barra superior ordenada y botón único de tema | El cliente pidió que el usuario se viera mejor y que el modo claro/oscuro no hubiera que buscarlo | Solicitado por el cliente el 02/12/2026 |
 
 ---
 
-**Documento actualizado:** 02/12/2026 · **Versión:** 3.0 · **Estado:** Completo
+**Documento actualizado:** 02/12/2026 · **Versión:** 3.1 · **Estado:** Completo

@@ -8,13 +8,18 @@
  */
 const NAV_ITEMS = [
   { href: 'dashboard.html', label: 'Inicio', icon: 'bi-house-door' },
+  { href: 'noticias.html', label: 'Noticias', icon: 'bi-newspaper' },
   { href: 'mi-censo.html', label: 'Mi censo', icon: 'bi-pencil-square', perm: 'forms:fill' },
   { href: 'validacion.html', label: 'Validación', icon: 'bi-clipboard-check', perm: 'submissions:validate' },
   { href: 'censos.html', label: 'Censos', icon: 'bi-calendar2-range', perm: ['census:manage', 'census:view'] },
-  { href: 'formularios.html', label: 'Formularios', icon: 'bi-ui-checks', perm: 'forms:manage' },
-  { href: 'centros.html', label: 'Centros', icon: 'bi-building', perm: 'centers:manage' },
-  { href: 'usuarios.html', label: 'Usuarios', icon: 'bi-people', perm: 'users:manage' },
   { href: 'reportes.html', label: 'Reportes', icon: 'bi-bar-chart-line', perm: 'reports:view' },
+];
+
+/** Módulos de administración: se agrupan en un menú para no saturar la barra. */
+const ADMIN_ITEMS = [
+  { href: 'usuarios.html', label: 'Usuarios', icon: 'bi-people', perm: 'users:manage' },
+  { href: 'centros.html', label: 'Centros y técnicos', icon: 'bi-building', perm: 'centers:manage' },
+  { href: 'formularios.html', label: 'Formularios', icon: 'bi-ui-checks', perm: 'forms:manage' },
   { href: 'auditoria.html', label: 'Auditoría', icon: 'bi-clock-history', perm: 'audit:view' },
 ];
 
@@ -46,55 +51,75 @@ const Layout = {
     return this.user;
   },
 
+  current() {
+    return window.location.pathname.split('/').pop() || 'dashboard.html';
+  },
+
   renderShell() {
     const header = document.getElementById('app-header');
     const footer = document.getElementById('app-footer');
-    const current = window.location.pathname.split('/').pop() || 'dashboard.html';
+    const current = this.current();
 
     header.innerHTML = `
       <a class="skip-link" href="#contenido">Saltar al contenido</a>
       <nav class="navbar navbar-expand-xl app-navbar" data-bs-theme="dark" aria-label="Navegación principal">
         <div class="container-xxl">
-          <a class="navbar-brand d-flex align-items-center gap-2" href="dashboard.html">
+          <a class="navbar-brand d-flex align-items-center gap-2 me-xl-4" href="dashboard.html">
             <img src="img/icon-mep-gold.png" alt="Ministerio de Educación Pública" />
             <span class="d-flex flex-column">
               <span class="brand-title">SICEN</span>
-              <span class="brand-sub">MEP · Gobierno de Costa Rica</span>
+              <span class="brand-sub">MEP · Censo Escolar</span>
             </span>
           </a>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav-main" aria-controls="nav-main" aria-expanded="false" aria-label="Mostrar u ocultar el menú">
-            <span class="navbar-toggler-icon"></span>
-          </button>
-          <div class="collapse navbar-collapse" id="nav-main">
-            <ul class="navbar-nav me-auto gap-xl-1 my-2 my-xl-0" id="nav-links"></ul>
-            <div class="d-flex align-items-center gap-2">
-              <a class="btn btn-link text-white position-relative ${current === 'notificaciones.html' ? 'active' : ''}" href="notificaciones.html" aria-label="Notificaciones">
-                <i class="bi bi-bell fs-5" aria-hidden="true"></i>
-                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" id="nav-unread">
-                  <span id="nav-unread-count">0</span><span class="visually-hidden"> sin leer</span>
+
+          <div class="d-flex align-items-center gap-1 ms-auto order-xl-last">
+            <button class="btn nav-icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Cambiar a modo oscuro">
+              <i class="bi bi-moon-stars-fill" aria-hidden="true"></i>
+            </button>
+            <a class="btn nav-icon-btn position-relative ${current === 'notificaciones.html' ? 'active' : ''}" href="notificaciones.html" aria-label="Notificaciones" title="Notificaciones">
+              <i class="bi bi-bell-fill" aria-hidden="true"></i>
+              <span class="nav-badge d-none" id="nav-unread"><span id="nav-unread-count">0</span><span class="visually-hidden"> sin leer</span></span>
+            </a>
+            <div class="dropdown">
+              <button class="user-chip" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" id="user-menu-btn">
+                <span class="avatar" id="nav-avatar" aria-hidden="true">·</span>
+                <span class="user-chip-text d-none d-md-flex">
+                  <span class="user-chip-name" id="nav-username">Cargando...</span>
+                  <span class="user-chip-role" id="nav-role"></span>
                 </span>
-              </a>
-              <div class="dropdown">
-                <button class="btn btn-outline-light d-flex align-items-center gap-2 rounded-pill ps-1 pe-3" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="user-menu-btn">
-                  <span class="avatar" id="nav-avatar" aria-hidden="true">·</span>
-                  <span class="text-start lh-sm">
-                    <span class="d-block small fw-semibold" id="nav-username">Cargando...</span>
-                    <span class="d-block badge text-bg-warning" id="nav-role"></span>
-                  </span>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end shadow">
-                  <li><button class="dropdown-item" type="button" id="open-profile"><i class="bi bi-person-badge me-2" aria-hidden="true"></i>Mi perfil</button></li>
-                  <li><hr class="dropdown-divider" /></li>
-                  <li><h3 class="dropdown-header">Apariencia</h3></li>
-                  <li><button class="dropdown-item" type="button" data-theme-choice="light"><i class="bi bi-sun me-2" aria-hidden="true"></i>Modo claro</button></li>
-                  <li><button class="dropdown-item" type="button" data-theme-choice="dark"><i class="bi bi-moon-stars me-2" aria-hidden="true"></i>Modo oscuro</button></li>
-                  <li><button class="dropdown-item" type="button" data-theme-choice="auto"><i class="bi bi-circle-half me-2" aria-hidden="true"></i>Según el sistema</button></li>
-                  <li><button class="dropdown-item" type="button" id="toggle-contrast"><i class="bi bi-eye me-2" aria-hidden="true"></i><span id="contrast-label">Alto contraste</span></button></li>
-                  <li><hr class="dropdown-divider" /></li>
-                  <li><button class="dropdown-item text-danger" type="button" id="logout-btn"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Cerrar sesión</button></li>
-                </ul>
+                <i class="bi bi-chevron-down small opacity-75" aria-hidden="true"></i>
+                <span class="visually-hidden">Menú de usuario</span>
+              </button>
+              <div class="dropdown-menu dropdown-menu-end user-menu shadow-lg" aria-labelledby="user-menu-btn">
+                <div class="user-menu-head">
+                  <span class="avatar avatar-lg" id="menu-avatar" aria-hidden="true">·</span>
+                  <div class="min-w-0">
+                    <p class="fw-bold mb-0 text-truncate" id="menu-name">—</p>
+                    <p class="small text-body-secondary mb-1 text-truncate" id="menu-email">—</p>
+                    <span class="role-chip" id="menu-role">—</span>
+                  </div>
+                </div>
+                <p class="user-menu-center small mb-0 d-none" id="menu-center"></p>
+                <div class="dropdown-divider"></div>
+                <button class="dropdown-item" type="button" id="open-profile"><i class="bi bi-person-badge me-2" aria-hidden="true"></i>Mi perfil</button>
+                <a class="dropdown-item" href="notificaciones.html"><i class="bi bi-bell me-2" aria-hidden="true"></i>Mis notificaciones</a>
+                <div class="dropdown-item-text">
+                  <div class="form-check form-switch mb-0">
+                    <input class="form-check-input" type="checkbox" role="switch" id="contrast-switch" data-contrast-toggle />
+                    <label class="form-check-label" for="contrast-switch"><i class="bi bi-eye me-1" aria-hidden="true"></i>Alto contraste</label>
+                  </div>
+                </div>
+                <div class="dropdown-divider"></div>
+                <button class="dropdown-item text-danger" type="button" id="logout-btn"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Cerrar sesión</button>
               </div>
             </div>
+            <button class="navbar-toggler ms-1" type="button" data-bs-toggle="collapse" data-bs-target="#nav-main" aria-controls="nav-main" aria-expanded="false" aria-label="Mostrar u ocultar el menú">
+              <span class="navbar-toggler-icon"></span>
+            </button>
+          </div>
+
+          <div class="collapse navbar-collapse" id="nav-main">
+            <ul class="navbar-nav me-auto gap-xl-1 my-2 my-xl-0" id="nav-links"></ul>
           </div>
         </div>
       </nav>`;
@@ -118,34 +143,53 @@ const Layout = {
       window.location.replace('index.html');
     });
     document.getElementById('open-profile').addEventListener('click', () => this.showProfile());
-    document.querySelectorAll('[data-theme-choice]').forEach((btn) => {
-      btn.addEventListener('click', () => Theme.set(btn.dataset.themeChoice));
-    });
-    document.getElementById('toggle-contrast').addEventListener('click', () => Theme.toggleContrast());
-    Theme.syncMenu();
+    Theme.bind();
   },
 
   renderNav() {
     const user = this.user;
-    const current = window.location.pathname.split('/').pop() || 'dashboard.html';
-    const links = NAV_ITEMS.filter((i) => Session.hasPermission(user, i.perm));
-    document.getElementById('nav-links').innerHTML = links.map((i) => `
+    const current = this.current();
+    const link = (i) => `
       <li class="nav-item">
-        <a class="nav-link px-3 ${current === i.href ? 'active' : ''}" href="${i.href}" ${current === i.href ? 'aria-current="page"' : ''}>
+        <a class="nav-link ${current === i.href ? 'active' : ''}" href="${i.href}" ${current === i.href ? 'aria-current="page"' : ''}>
           <i class="bi ${i.icon} me-1" aria-hidden="true"></i>${i.label}
         </a>
-      </li>`).join('');
+      </li>`;
+    const main = NAV_ITEMS.filter((i) => Session.hasPermission(user, i.perm)).map(link).join('');
+    const admin = ADMIN_ITEMS.filter((i) => Session.hasPermission(user, i.perm));
+    const adminActive = admin.some((i) => i.href === current);
+    const adminMenu = admin.length ? `
+      <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle ${adminActive ? 'active' : ''}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="bi bi-gear me-1" aria-hidden="true"></i>Administración
+        </a>
+        <ul class="dropdown-menu shadow">
+          ${admin.map((i) => `<li><a class="dropdown-item ${current === i.href ? 'active' : ''}" href="${i.href}" ${current === i.href ? 'aria-current="page"' : ''}><i class="bi ${i.icon} me-2" aria-hidden="true"></i>${i.label}</a></li>`).join('')}
+        </ul>
+      </li>` : '';
+    document.getElementById('nav-links').innerHTML = main + adminMenu;
 
-    document.getElementById('nav-avatar').textContent = UI.initials(user.fullName || user.username);
-    document.getElementById('nav-username').textContent = user.fullName || user.username;
+    const name = user.fullName || user.username;
+    const initials = UI.initials(name);
+    document.getElementById('nav-avatar').textContent = initials;
+    document.getElementById('menu-avatar').textContent = initials;
+    document.getElementById('nav-username').textContent = name;
     document.getElementById('nav-role').textContent = user.role;
+    document.getElementById('menu-name').textContent = name;
+    document.getElementById('menu-email').textContent = user.email;
+    document.getElementById('menu-role').textContent = user.role;
+    const center = document.getElementById('menu-center');
+    if (user.center) {
+      center.innerHTML = `<i class="bi bi-building me-1" aria-hidden="true"></i>${UI.escape(user.center.name)} (${UI.escape(user.center.code)})`;
+      center.classList.remove('d-none');
+    }
   },
 
   async refreshUnread() {
     try {
       const data = await Api.get('/notifications');
       const badge = document.getElementById('nav-unread');
-      document.getElementById('nav-unread-count').textContent = data.unread;
+      document.getElementById('nav-unread-count').textContent = data.unread > 99 ? '99+' : data.unread;
       badge.classList.toggle('d-none', data.unread === 0);
       document.dispatchEvent(new CustomEvent('sicen:notifications', { detail: data }));
     } catch (err) {
@@ -214,51 +258,3 @@ const UserPanel = {
     bootstrap.Modal.getOrCreateInstance(modalEl).show();
   },
 };
-
-/** Preferencias de apariencia: claro / oscuro / automático y alto contraste. */
-const Theme = {
-  set(theme) {
-    try {
-      localStorage.setItem('sicen_theme', theme);
-    } catch (e) { /* sin almacenamiento */ }
-    this.apply();
-  },
-
-  toggleContrast() {
-    const high = document.documentElement.getAttribute('data-contrast') === 'high';
-    try {
-      localStorage.setItem('sicen_contrast', high ? 'off' : 'high');
-    } catch (e) { /* sin almacenamiento */ }
-    this.apply();
-  },
-
-  apply() {
-    const root = document.documentElement;
-    let theme = 'auto';
-    let contrast = 'normal';
-    try {
-      theme = localStorage.getItem('sicen_theme') || 'auto';
-      contrast = localStorage.getItem('sicen_contrast') || 'normal';
-    } catch (e) { /* sin almacenamiento */ }
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const prefersMore = window.matchMedia('(prefers-contrast: more)').matches;
-    root.setAttribute('data-theme', theme);
-    root.setAttribute('data-bs-theme', theme === 'auto' ? (prefersDark ? 'dark' : 'light') : theme);
-    root.setAttribute('data-contrast', contrast === 'high' || (contrast === 'normal' && prefersMore && theme === 'auto') ? 'high' : 'normal');
-    this.syncMenu();
-  },
-
-  syncMenu() {
-    const root = document.documentElement;
-    const theme = root.getAttribute('data-theme');
-    document.querySelectorAll('[data-theme-choice]').forEach((b) => {
-      const active = b.dataset.themeChoice === theme;
-      b.classList.toggle('active', active);
-      b.setAttribute('aria-pressed', String(active));
-    });
-    const label = document.getElementById('contrast-label');
-    if (label) label.textContent = root.getAttribute('data-contrast') === 'high' ? 'Desactivar alto contraste' : 'Alto contraste';
-  },
-};
-
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => Theme.apply());

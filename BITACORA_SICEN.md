@@ -793,7 +793,7 @@ Solución: se volvió a iniciar sesión con la cuenta institucional y se registr
 | 4 | 01-02/12/2026 | Llenado con borrador, envío estricto, reglas de validación y coherencia de matrícula; aceptar o devolver con comentario | SIC-45, SIC-18 a SIC-21 | RF-010 a RF-014 | Completado |
 | 5 | 01-02/12/2026 | Reportes por región, CSV para Excel, notificaciones internas y comunicados, historial de auditoría | SIC-46, SIC-22 a SIC-26 | RF-015 a RF-018 | Completado |
 | 6 | 01-02/12/2026 | Autorización por permiso (`requirePermission`), manejador central de errores, validación de ObjectId | SIC-44 | RF-002 | Completado |
-| 7 | 01-02/12/2026 | 48 pruebas de integración (53 tras RF-021) (`node:test` + `supertest`), ejecución contra MongoDB local y Atlas, y pruebas de rendimiento | SIC-48 | Todos | Completado: 48/48 |
+| 7 | 01-02/12/2026 | Pruebas de integración de la API (`node:test` + `supertest`): 48 casos para RF-001 a RF-020 y 5 más para RF-021 (53 en total), ejecutadas contra MongoDB local y Atlas, y pruebas de rendimiento | SIC-48 | Todos | Completado: 53/53 |
 | 8 | 01-02/12/2026 | Frontend con Bootstrap 5.3: 11 páginas semánticas, sin estilos en línea, modo claro/oscuro/automático, alto contraste, toasts y modales, prevención de doble envío | SIC-47 | Todos | Completado |
 | 9 | 02/12/2026 | Pruebas E2E del flujo principal (director 2,4 s + técnico 1,3 s), móvil a 390 px y sin errores de consola | SIC-48 | Todos | Completado: 8/8 |
 | 10 | 02/12/2026 | README v1.0.0: instalación, configuración (.env), dependencias, comandos, cuentas demo y solución de problemas | SIC-50 | — | Completado |
@@ -840,7 +840,7 @@ Solución: las bases de prueba se nombran con el número del archivo (`sicen_tes
 ### Evidencia
 
 - **Repositorio GitHub (rama de entrega `main`):** https://github.com/dpinam/SICEN
-- **Documentación actualizada:** `README.md`, `ERS_SICEN_COMPLETA.md` (v3.0), `ESPECIFICACION_DISENO_SICEN.md` (v3.0), `MATRIZ_TRAZABILIDAD_SICEN.md` (v3.0), `PLAN_DE_PRUEBAS_SICEN.md` (v1.0)
+- **Documentación actualizada:** `README.md`, `ERS_SICEN_COMPLETA.md` (v3.1), `ESPECIFICACION_DISENO_SICEN.md` (v3.1), `MATRIZ_TRAZABILIDAD_SICEN.md` (v3.1), `PLAN_DE_PRUEBAS_SICEN.md` (v1.1)
 - **Historial de commits:** https://github.com/dpinam/SICEN/commits/main
 - **Proyecto Jira (backlog):** https://ucenfotec-tarea1.atlassian.net/jira/software/projects/SIC/boards/100/backlog
 - **Historias completadas en Jira:** Sprint 4, con SIC-11 a SIC-26, SIC-29 y SIC-44 a SIC-59 en estado Listo
@@ -853,7 +853,8 @@ Solución: las bases de prueba se nombran con el número del archivo (`sicen_tes
 Nombre: Dylan Piña Moya  
 Correo Institucional: dpinam@ucenfotec.ac.cr  
 Institución: Universidad CENFO Técnica  
-Fecha de Entrega: 17 de Septiembre de 2026
+Primera entrega: 17 de Septiembre de 2026  
+Entrega final: 3 de Diciembre de 2026
 
 ---
 

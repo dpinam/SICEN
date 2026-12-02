@@ -1,81 +1,90 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-bs-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SICEN - Iniciar sesión</title>
+  <meta name="description" content="SICEN - Sistema de Gestión de Censos Escolares del Ministerio de Educación Pública" />
+  <title>Iniciar sesión · SICEN</title>
   <link rel="icon" type="image/png" href="img/favicon-32.png" />
   <link rel="apple-touch-icon" href="img/favicon-180.png" />
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="vendor/bootstrap/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <main class="login-page">
-    <div class="login-brand">
-      <img src="img/logo-mep-color.png" alt="Ministerio de Educación Pública - Gobierno de Costa Rica" />
+  <header class="visually-hidden">
+    <h1>SICEN · Sistema de Gestión de Censos Escolares</h1>
+  </header>
+
+  <main class="login-page d-flex align-items-center py-5" id="contenido">
+    <div class="container">
+      <div class="row justify-content-center">
+        <section class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5" aria-labelledby="login-title">
+          <div class="text-center mb-4">
+            <img class="login-logo login-logo-light img-fluid" src="img/logo-mep-color.png" alt="Ministerio de Educación Pública - Gobierno de Costa Rica" />
+            <img class="login-logo login-logo-dark img-fluid" src="img/logo-mep-reverse.png" alt="Ministerio de Educación Pública - Gobierno de Costa Rica" />
+          </div>
+
+          <article class="card login-card shadow">
+            <div class="card-body p-4 p-md-5">
+              <h2 class="h3 text-center mb-1" id="login-title">SICEN</h2>
+              <p class="text-center text-body-secondary mb-4">Sistema de Gestión de Censos Escolares</p>
+
+              <div class="alert alert-warning d-none" role="status" id="session-message"></div>
+              <div class="alert alert-danger d-none" role="alert" id="form-message"></div>
+
+              <form id="login-form" novalidate>
+                <div class="mb-3">
+                  <label class="form-label" for="email">Correo electrónico</label>
+                  <div class="input-group has-validation">
+                    <span class="input-group-text"><i class="bi bi-envelope" aria-hidden="true"></i></span>
+                    <input type="email" class="form-control" id="email" name="email" autocomplete="username" required />
+                    <div class="invalid-feedback">Ingrese un correo electrónico válido.</div>
+                  </div>
+                </div>
+                <div class="mb-4">
+                  <label class="form-label" for="password">Contraseña</label>
+                  <div class="input-group has-validation">
+                    <span class="input-group-text"><i class="bi bi-lock" aria-hidden="true"></i></span>
+                    <input type="password" class="form-control" id="password" name="password" autocomplete="current-password" required />
+                    <button class="btn btn-outline-secondary" type="button" id="toggle-password" aria-label="Mostrar contraseña" aria-pressed="false">
+                      <i class="bi bi-eye" aria-hidden="true"></i>
+                    </button>
+                    <div class="invalid-feedback">Ingrese su contraseña.</div>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg w-100" id="submit-btn">Iniciar sesión</button>
+              </form>
+
+              <details class="mt-4 small">
+                <summary class="fw-semibold">Cuentas de demostración</summary>
+                <p class="mt-2 mb-2 text-body-secondary">Seleccione una cuenta para completar el correo:</p>
+                <div class="list-group" id="demo-accounts">
+                  <button type="button" class="list-group-item list-group-item-action d-flex justify-content-between flex-wrap gap-1" data-email="jefatura.dae@sicen.mep.go.cr"><span class="fw-semibold">Jefatura DAE</span><span class="text-body-secondary">jefatura.dae@sicen.mep.go.cr</span></button>
+                  <button type="button" class="list-group-item list-group-item-action d-flex justify-content-between flex-wrap gap-1" data-email="tecnico.dae@sicen.mep.go.cr"><span class="fw-semibold">Técnico DAE</span><span class="text-body-secondary">tecnico.dae@sicen.mep.go.cr</span></button>
+                  <button type="button" class="list-group-item list-group-item-action d-flex justify-content-between flex-wrap gap-1" data-email="director.centro@sicen.mep.go.cr"><span class="fw-semibold">Director de Centro</span><span class="text-body-secondary">director.centro@sicen.mep.go.cr</span></button>
+                  <button type="button" class="list-group-item list-group-item-action d-flex justify-content-between flex-wrap gap-1" data-email="supervisor.centro@sicen.mep.go.cr"><span class="fw-semibold">Supervisor de Centro</span><span class="text-body-secondary">supervisor.centro@sicen.mep.go.cr</span></button>
+                </div>
+                <p class="mt-2 mb-0 text-body-secondary">La contraseña de las cuentas de demostración se define con <code>SEED_DEMO_PASSWORD</code> (por defecto <code>Demo#2026</code>, ver README).</p>
+              </details>
+            </div>
+          </article>
+        </section>
+      </div>
     </div>
-    <form class="login-card" id="login-form" novalidate>
-      <h1>SICEN</h1>
-      <p class="login-subtitle">Sistema de Gestión de Censos Escolares</p>
-
-      <p class="form-message" id="form-message" role="alert" aria-live="polite"></p>
-
-      <div class="field">
-        <label for="email">Correo electrónico</label>
-        <input
-          type="email"
-          id="email"
-          name="email"
-          autocomplete="username"
-          required
-        />
-      </div>
-
-      <div class="field">
-        <label for="password">Contraseña</label>
-        <input
-          type="password"
-          id="password"
-          name="password"
-          autocomplete="current-password"
-          required
-        />
-      </div>
-
-      <button type="submit" class="btn btn-primary" id="submit-btn">Iniciar sesión</button>
-
-      <div class="login-links">
-        <a href="#" id="forgot-link">¿Olvidó su contraseña?</a>
-      </div>
-
-      <details class="demo-hint">
-        <summary>Cuentas de demostración (Avance 1)</summary>
-        <ul class="demo-hint-list">
-          <li>
-            <span class="demo-hint-role">Jefatura DAE</span>
-            <span class="demo-hint-email">jefatura.dae@sicen.mep.go.cr</span>
-          </li>
-          <li>
-            <span class="demo-hint-role">Técnico DAE</span>
-            <span class="demo-hint-email">tecnico.dae@sicen.mep.go.cr</span>
-          </li>
-          <li>
-            <span class="demo-hint-role">Director de Centro</span>
-            <span class="demo-hint-email">director.centro@sicen.mep.go.cr</span>
-          </li>
-          <li>
-            <span class="demo-hint-role">Supervisor de Centro</span>
-            <span class="demo-hint-email">supervisor.centro@sicen.mep.go.cr</span>
-          </li>
-        </ul>
-        <p class="demo-hint-password">
-          Contraseña para las cuatro cuentas: <code>Demo#2026</code><br />
-          (creadas con <code>npm run seed:demo</code> en el backend)
-        </p>
-      </details>
-    </form>
   </main>
 
+  <footer class="app-footer py-3">
+    <div class="container text-center small">Ministerio de Educación Pública · Dirección de Administración Educativa (DAE) · Costa Rica</div>
+  </footer>
+
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toast-container"></div>
+
+  <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
   <script src="js/session.js"></script>
-  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/pages/login.js"></script>
 </body>
 </html>

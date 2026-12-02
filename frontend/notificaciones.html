@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SICEN - Sistema de Gestión de Censos Escolares del Ministerio de Educación Pública" />
+  <title>Notificaciones · SICEN</title>
+  <link rel="icon" type="image/png" href="img/favicon-32.png" />
+  <link rel="apple-touch-icon" href="img/favicon-180.png" />
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="vendor/bootstrap/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header id="app-header"></header>
+
+  <main id="contenido" class="container-xxl py-4" tabindex="-1">
+    <section class="page-header p-4 p-lg-5 mb-4 shadow-sm" aria-labelledby="page-title">
+      <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3">
+        <div>
+          <span class="kicker">Comunicación</span>
+          <h1 class="page-title mb-2" id="page-title">Centro de notificaciones</h1>
+          <p class="mb-0">Avisos del sistema y comunicados de la DAE (RF-017).</p>
+        </div>
+        <button type="button" class="btn btn-gold" id="read-all-btn"><i class="bi bi-check2-all me-1" aria-hidden="true"></i>Marcar todas como leídas</button>
+      </div>
+    </section>
+
+    <div class="row g-4">
+      <section class="col-12 col-lg-7" aria-labelledby="inbox-title">
+        <article class="card shadow-sm">
+          <div class="card-body">
+            <h2 class="h5 card-title-accent" id="inbox-title">Mis notificaciones <span class="badge text-bg-danger" id="unread-count">0</span></h2>
+            <ul class="list-group list-group-flush" id="notification-list"></ul>
+          </div>
+        </article>
+      </section>
+      <section class="col-12 col-lg-5 d-none" id="send-section" aria-labelledby="send-title">
+        <article class="card shadow-sm">
+          <div class="card-body">
+            <h2 class="h5 card-title-accent" id="send-title">Enviar comunicado</h2>
+            <form id="send-form" novalidate>
+              <div class="alert alert-danger d-none" role="alert" id="send-error"></div>
+              <div class="mb-3">
+                <label class="form-label" for="n-role">Destinatarios</label>
+                <select class="form-select" id="n-role" required></select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="n-type">Tipo</label>
+                <select class="form-select" id="n-type"><option value="info">Informativo</option><option value="reminder">Recordatorio</option><option value="alert">Alerta</option></select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="n-title">Título</label>
+                <input class="form-control" id="n-title" required maxlength="120" />
+                <div class="invalid-feedback">Indique el título.</div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="n-message">Mensaje</label>
+                <textarea class="form-control" id="n-message" rows="4" required maxlength="1000"></textarea>
+                <div class="invalid-feedback">Indique el mensaje.</div>
+              </div>
+              <button type="submit" class="btn btn-primary w-100" id="send-btn"><i class="bi bi-send me-1" aria-hidden="true"></i>Enviar</button>
+            </form>
+          </div>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <footer id="app-footer"></footer>
+
+  <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="js/session.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/notificaciones.js"></script>
+</body>
+</html>

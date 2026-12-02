@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SICEN - Sistema de Gestión de Censos Escolares del Ministerio de Educación Pública" />
+  <title>Mi censo · SICEN</title>
+  <link rel="icon" type="image/png" href="img/favicon-32.png" />
+  <link rel="apple-touch-icon" href="img/favicon-180.png" />
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="vendor/bootstrap/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header id="app-header"></header>
+
+  <main id="contenido" class="container-xxl py-4" tabindex="-1">
+    <section class="page-header p-4 p-lg-5 mb-4 shadow-sm" aria-labelledby="page-title">
+      <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3">
+        <div>
+          <span class="kicker">Director de centro</span>
+          <h1 class="page-title mb-2" id="page-title">Formulario censal de mi centro</h1>
+          <p class="mb-0">Complete los datos de su institución, guarde el avance y envíelo para validación (RF-010, RF-011).</p>
+        </div>
+        
+      </div>
+    </section>
+
+    <div class="row g-4">
+      <section class="col-12 col-lg-4" aria-labelledby="open-title">
+        <article class="card shadow-sm">
+          <div class="card-body">
+            <h2 class="h5 card-title-accent" id="open-title">Censos abiertos</h2>
+            <div class="list-group" id="census-list" role="list"></div>
+          </div>
+        </article>
+      </section>
+      <section class="col-12 col-lg-8" aria-labelledby="fill-title" aria-live="polite">
+        <article class="card shadow-sm">
+          <div class="card-body" id="fill-area">
+            <h2 class="h5 card-title-accent" id="fill-title">Seleccione un censo</h2>
+            <p class="text-body-secondary mb-0">Elija un censo abierto de la lista para llenar el formulario de su centro.</p>
+          </div>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <footer id="app-footer"></footer>
+
+  <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="js/session.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/mi-censo.js"></script>
+</body>
+</html>

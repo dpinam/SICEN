@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SICEN - Sistema de Gestión de Censos Escolares del Ministerio de Educación Pública" />
+  <title>Auditoría · SICEN</title>
+  <link rel="icon" type="image/png" href="img/favicon-32.png" />
+  <link rel="apple-touch-icon" href="img/favicon-180.png" />
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="vendor/bootstrap/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header id="app-header"></header>
+
+  <main id="contenido" class="container-xxl py-4" tabindex="-1">
+    <section class="page-header p-4 p-lg-5 mb-4 shadow-sm" aria-labelledby="page-title">
+      <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3">
+        <div>
+          <span class="kicker">Control interno</span>
+          <h1 class="page-title mb-2" id="page-title">Historial de auditoría</h1>
+          <p class="mb-0">Registro de las operaciones realizadas en el sistema: quién, qué y cuándo (RF-018).</p>
+        </div>
+        
+      </div>
+    </section>
+
+    <section class="card shadow-sm" aria-labelledby="audit-title">
+      <div class="card-body">
+        <h2 class="h5 card-title-accent" id="audit-title">Operaciones registradas <span class="badge text-bg-light border" id="audit-total">0</span></h2>
+        <form class="row g-2 mb-3" id="audit-filter">
+          <div class="col-6 col-md-3">
+            <label class="form-label small" for="ad-action">Acción</label>
+            <select class="form-select" id="ad-action">
+              <option value="">Todas</option><option value="LOGIN">Inicio de sesión</option><option value="CREATE">Creación</option><option value="UPDATE">Modificación</option><option value="DELETE">Eliminación</option><option value="STATUS_CHANGE">Cambio de estado</option><option value="SUBMIT">Envío de formulario</option><option value="ACCEPT">Aceptación</option><option value="RETURN">Devolución</option><option value="ASSIGN">Asignación</option><option value="UNASSIGN">Fin de asignación</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label small" for="ad-resource">Recurso</label>
+            <select class="form-select" id="ad-resource">
+              <option value="">Todos</option><option value="users">Usuarios</option><option value="centers">Centros</option><option value="assignments">Asignaciones</option><option value="forms">Formularios</option><option value="censuses">Censos</option><option value="submissions">Envíos</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label small" for="ad-from">Desde</label>
+            <input type="date" class="form-control" id="ad-from" />
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label small" for="ad-to">Hasta</label>
+            <input type="date" class="form-control" id="ad-to" />
+          </div>
+        </form>
+        <div class="table-responsive">
+          <table class="table table-sm table-striped align-middle mb-0">
+            <caption class="visually-hidden">Historial de operaciones</caption>
+            <thead><tr><th scope="col">Fecha</th><th scope="col">Usuario</th><th scope="col">Acción</th><th scope="col">Recurso</th><th scope="col">Detalle</th><th scope="col">IP</th></tr></thead>
+            <tbody id="audit-body"></tbody>
+          </table>
+        </div>
+        <nav class="d-flex justify-content-between align-items-center mt-3" aria-label="Paginación del historial">
+          <span class="small text-body-secondary" id="audit-page-info">—</span>
+          <div class="btn-group">
+            <button type="button" class="btn btn-sm btn-outline-primary" id="audit-prev">Anterior</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" id="audit-next">Siguiente</button>
+          </div>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <footer id="app-footer"></footer>
+
+  <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="js/session.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/auditoria.js"></script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SICEN - Sistema de Gestión de Censos Escolares del Ministerio de Educación Pública" />
+  <title>Formularios censales · SICEN</title>
+  <link rel="icon" type="image/png" href="img/favicon-32.png" />
+  <link rel="apple-touch-icon" href="img/favicon-180.png" />
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="vendor/bootstrap/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header id="app-header"></header>
+
+  <main id="contenido" class="container-xxl py-4" tabindex="-1">
+    <section class="page-header p-4 p-lg-5 mb-4 shadow-sm" aria-labelledby="page-title">
+      <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3">
+        <div>
+          <span class="kicker">Gestión de formularios</span>
+          <h1 class="page-title mb-2" id="page-title">Formularios censales</h1>
+          <p class="mb-0">Cree, edite, publique y elimine los formularios que llenan los centros educativos (RF-003, RF-004, RF-005).</p>
+        </div>
+        <button type="button" class="btn btn-gold" id="new-form-btn"><i class="bi bi-file-earmark-plus me-1" aria-hidden="true"></i>Nuevo formulario</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="forms-title">
+      <h2 class="h5 card-title-accent mb-3" id="forms-title">Formularios <span class="badge text-bg-light border" id="forms-count">0</span></h2>
+      <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3" id="forms-grid"></div>
+    </section>
+  </main>
+
+  <footer id="app-footer"></footer>
+
+  <div class="modal fade" id="form-modal" tabindex="-1" aria-labelledby="form-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <form class="modal-content" id="form-form" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="form-modal-title">Nuevo formulario</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-danger d-none" role="alert" id="form-form-error"></div>
+          <div class="alert alert-warning d-none" role="status" id="form-locked">Este formulario ya se usa en un censo abierto o cerrado: solo puede cambiar el título, la descripción y el estado.</div>
+          <div class="row g-3 mb-4">
+            <div class="col-12 col-md-8">
+              <label class="form-label" for="f-title">Título</label>
+              <input class="form-control" id="f-title" required minlength="3" maxlength="150" />
+              <div class="invalid-feedback">Mínimo 3 caracteres.</div>
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label" for="f-status">Estado</label>
+              <select class="form-select" id="f-status"><option value="draft">Borrador</option><option value="published">Publicado</option><option value="archived">Archivado</option></select>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="f-description">Descripción</label>
+              <textarea class="form-control" id="f-description" rows="2" maxlength="500"></textarea>
+            </div>
+          </div>
+          <fieldset>
+            <legend class="h6 d-flex justify-content-between align-items-center">
+              <span>Campos del formulario</span>
+              <button type="button" class="btn btn-sm btn-outline-primary" id="add-field-btn"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Agregar campo</button>
+            </legend>
+            <div id="fields-list" class="d-grid gap-2"></div>
+          </fieldset>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="form-submit">Guardar formulario</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <template id="field-template">
+    <div class="field-row border rounded p-3 bg-body">
+      <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-4">
+          <label class="form-label small mb-1">Etiqueta</label>
+          <input class="form-control form-control-sm" data-k="label" required maxlength="120" />
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label small mb-1">Identificador</label>
+          <input class="form-control form-control-sm" data-k="fieldId" required pattern="[a-z][a-z0-9_]{1,39}" />
+        </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label small mb-1">Tipo</label>
+          <select class="form-select form-select-sm" data-k="type">
+            <option value="text">Texto</option><option value="number">Número</option><option value="select">Selección</option><option value="date">Fecha</option><option value="boolean">Sí / No</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" data-k="required" />
+            <label class="form-check-label small">Obligatorio</label>
+          </div>
+        </div>
+        <div class="col-6 col-md-1 text-end">
+          <button type="button" class="btn btn-sm btn-outline-danger" data-remove aria-label="Quitar campo"><i class="bi bi-trash" aria-hidden="true"></i></button>
+        </div>
+        <div class="col-12 d-none" data-show="select">
+          <label class="form-label small mb-1">Opciones (separadas por coma)</label>
+          <input class="form-control form-control-sm" data-k="options" placeholder="Sí, No" />
+        </div>
+        <div class="col-6 col-md-3 d-none" data-show="number">
+          <label class="form-label small mb-1">Mínimo</label>
+          <input type="number" class="form-control form-control-sm" data-k="min" />
+        </div>
+        <div class="col-6 col-md-3 d-none" data-show="number">
+          <label class="form-label small mb-1">Máximo</label>
+          <input type="number" class="form-control form-control-sm" data-k="max" />
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="js/session.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/formularios.js"></script>
+</body>
+</html>

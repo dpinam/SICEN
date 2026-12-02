@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SICEN - Sistema de Gestión de Censos Escolares del Ministerio de Educación Pública" />
+  <title>Centros educativos · SICEN</title>
+  <link rel="icon" type="image/png" href="img/favicon-32.png" />
+  <link rel="apple-touch-icon" href="img/favicon-180.png" />
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="vendor/bootstrap/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header id="app-header"></header>
+
+  <main id="contenido" class="container-xxl py-4" tabindex="-1">
+    <section class="page-header p-4 p-lg-5 mb-4 shadow-sm" aria-labelledby="page-title">
+      <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3">
+        <div>
+          <span class="kicker">Administración</span>
+          <h1 class="page-title mb-2" id="page-title">Centros educativos y técnicos</h1>
+          <p class="mb-0">Registro de centros, director a cargo y asignación del Técnico DAE que valida sus formularios (RF-020).</p>
+        </div>
+        <button type="button" class="btn btn-gold" id="new-center-btn"><i class="bi bi-building-add me-1" aria-hidden="true"></i>Nuevo centro</button>
+      </div>
+    </section>
+
+    <section class="card shadow-sm" aria-labelledby="centers-title">
+      <div class="card-body">
+        <div class="d-flex flex-column flex-md-row justify-content-between gap-2 mb-3">
+          <h2 class="h5 card-title-accent mb-0" id="centers-title">Centros registrados <span class="badge text-bg-light border" id="centers-count">0</span></h2>
+          <div>
+            <label class="visually-hidden" for="filter-region">Dirección regional</label>
+            <select class="form-select" id="filter-region"><option value="">Todas las direcciones regionales</option></select>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <caption class="visually-hidden">Centros educativos</caption>
+            <thead><tr><th scope="col">Código</th><th scope="col">Centro</th><th scope="col">Dirección regional</th><th scope="col">Director</th><th scope="col">Técnico asignado</th><th scope="col">Estado</th><th scope="col" class="text-end">Acciones</th></tr></thead>
+            <tbody id="centers-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="app-footer"></footer>
+
+  <div class="modal fade" id="center-modal" tabindex="-1" aria-labelledby="center-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content" id="center-form" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="center-modal-title">Nuevo centro educativo</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-danger d-none" role="alert" id="center-form-error"></div>
+          <div class="row g-3">
+            <div class="col-5">
+              <label class="form-label" for="c-code">Código</label>
+              <input class="form-control text-uppercase" id="c-code" required pattern="[A-Za-z0-9\-]{3,15}" placeholder="SJ-0101" />
+              <div class="invalid-feedback">3 a 15 letras, números o guion.</div>
+            </div>
+            <div class="col-7">
+              <label class="form-label" for="c-circuit">Circuito</label>
+              <input class="form-control" id="c-circuit" maxlength="10" />
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="c-name">Nombre del centro</label>
+              <input class="form-control" id="c-name" required minlength="3" maxlength="120" />
+              <div class="invalid-feedback">Mínimo 3 caracteres.</div>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="c-region">Dirección regional</label>
+              <select class="form-select" id="c-region" required></select>
+              <div class="invalid-feedback">Seleccione la dirección regional.</div>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="c-director">Director a cargo</label>
+              <select class="form-select" id="c-director"></select>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="c-status">Estado</label>
+              <select class="form-select" id="c-status"><option value="active">Activo</option><option value="inactive">Inactivo</option></select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="center-submit">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal fade" id="assign-modal" tabindex="-1" aria-labelledby="assign-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content" id="assign-form" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="assign-modal-title">Asignar técnico</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-3">Centro: <strong id="assign-center-name">—</strong></p>
+          <label class="form-label" for="a-technician">Técnico DAE</label>
+          <select class="form-select" id="a-technician" required></select>
+          <div class="invalid-feedback">Seleccione un técnico.</div>
+          <p class="small text-body-secondary mt-2 mb-0">Si el centro ya tenía un técnico, la asignación anterior se finaliza automáticamente.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-danger me-auto d-none" id="unassign-btn">Quitar asignación</button>
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="assign-submit">Asignar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="js/session.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/centros.js"></script>
+</body>
+</html>

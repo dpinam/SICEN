@@ -28,6 +28,7 @@ app.use('/api/censuses', require('./routes/censusRoutes'));
 app.use('/api/submissions', require('./routes/submissionRoutes'));
 app.use('/api/reports', require('./routes/reportRoutes'));
 app.use('/api/notifications', require('./routes/notificationRoutes'));
+app.use('/api/news', require('./routes/newsRoutes'));
 app.use('/api/audit-logs', require('./routes/auditRoutes'));
 
 // El mismo servidor publica el frontend: http://localhost:4000/ abre el inicio de sesión.

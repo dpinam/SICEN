@@ -1,26 +1,31 @@
 const mongoose = require('mongoose');
 
 /**
- * Colección: users
- * Campos principales: _id, username, email, passwordHash, roleId, status, createdAt
- * (ver MATRIZ_TRAZABILIDAD_SICEN.md, sección 3.3)
- * Relación por referencia: roleId -> roles (MongoDB es NoSQL/documental,
- * por lo que no existen llaves foráneas relacionales).
+ * Colección: users (RF-001, RF-019)
+ * Relación por referencia: roleId -> roles.
  */
 const userSchema = new mongoose.Schema(
   {
     username: {
       type: String,
-      required: true,
+      required: [true, 'El nombre de usuario es obligatorio'],
       unique: true,
       trim: true,
+      minlength: [3, 'El nombre de usuario debe tener al menos 3 caracteres'],
+      maxlength: [40, 'El nombre de usuario no puede superar 40 caracteres'],
+    },
+    fullName: {
+      type: String,
+      trim: true,
+      maxlength: [100, 'El nombre completo no puede superar 100 caracteres'],
     },
     email: {
       type: String,
-      required: true,
+      required: [true, 'El correo electrónico es obligatorio'],
       unique: true,
       lowercase: true,
       trim: true,
+      match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'El correo electrónico no es válido'],
     },
     passwordHash: {
       type: String,
@@ -29,11 +34,11 @@ const userSchema = new mongoose.Schema(
     roleId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Role',
-      required: true,
+      required: [true, 'El rol es obligatorio'],
     },
     status: {
       type: String,
-      enum: ['active', 'inactive'],
+      enum: { values: ['active', 'inactive'], message: 'Estado de usuario no válido' },
       default: 'active',
     },
   },

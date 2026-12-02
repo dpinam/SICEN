@@ -4,7 +4,7 @@
  * Base de datos usada por las pruebas:
  *  - npm test           → MONGODB_URI_TEST o mongodb://127.0.0.1:27017 (MongoDB local)
  *  - npm run test:atlas → MONGODB_URI del .env (MongoDB Atlas)
- * Cada archivo de pruebas usa su propia base "sicen_test_<archivo>", que se
+ * Cada archivo de pruebas usa su propia base "sicen_test_<número de archivo>", que se
  * borra al iniciar; los datos reales (base "sicen") nunca se tocan.
  */
 require('dotenv').config({ path: require('path').join(__dirname, '..', '.env') });
@@ -22,7 +22,8 @@ const { upsertRoles } = require('../seed/seedHelpers');
 const PASSWORD = 'Prueba#2026';
 
 async function connectTestDb(testFile = 'general') {
-  const dbName = `sicen_test_${require('path').basename(testFile).split('.')[0].replace(/[^a-z0-9]/gi, '_')}`;
+  // Atlas limita el nombre de la base a 38 bytes: se usa solo el número del archivo (01, 02...).
+  const dbName = `sicen_test_${require('path').basename(testFile).split(/[-.]/)[0].replace(/[^a-z0-9]/gi, '_')}`;
   const useAtlas = process.env.TEST_USE_ATLAS === '1';
   const uri = useAtlas
     ? process.env.MONGODB_URI

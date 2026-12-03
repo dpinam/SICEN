@@ -515,6 +515,7 @@ a {
 .login-card {
   border-top: 4px solid var(--mep-gold) !important;
   max-width: 27rem;
+  margin-inline: auto; /* centrada bajo el logo en pantallas anchas */
 }
 
 .login-logo {
